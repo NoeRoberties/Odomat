@@ -28,3 +28,8 @@ enum Slot {
 @export var damage_bonus: int = 0
 @export var range_bonus: float = 0.0
 @export var cooldown_multiplier: float = 1.0
+@export var speed_multiplier: float = 1.0
+@export var attack_speed_multiplier: float = 1.0
+@export var damage_taken_multiplier: float = 1.0
+@export var dash_charges_bonus: int = 0
+@export var dash_recharge_multiplier: float = 1.0

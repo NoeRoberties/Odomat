@@ -8,8 +8,8 @@ func _ready() -> void:
 
 
 func on_equip(player: Player) -> void:
-	player.speed_bonus += module_data.speed_bonus
+	player.speed_multiplier *= module_data.speed_multiplier
 
 
 func on_unequip(player: Player) -> void:
-	player.speed_bonus -= module_data.speed_bonus
+	player.speed_multiplier /= module_data.speed_multiplier

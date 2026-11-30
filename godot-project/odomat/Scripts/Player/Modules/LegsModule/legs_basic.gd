@@ -70,7 +70,7 @@ func _physics_process(_delta: float) -> void:
 	if _dashing:
 		player.velocity = _dash_velocity
 	else:
-		player.velocity = move_dir.normalized() * (BASE_SPEED + player.speed_bonus) * player.speed_multiplier if move_dir != Vector2.ZERO else Vector2.ZERO
+		player.velocity = move_dir.normalized() * BASE_SPEED * player.speed_multiplier if move_dir != Vector2.ZERO else Vector2.ZERO
 	player.move_and_slide()
 
 

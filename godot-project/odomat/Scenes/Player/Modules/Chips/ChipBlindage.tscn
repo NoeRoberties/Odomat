@@ -10,6 +10,9 @@ module_name = "Blindage"
 slot = 3
 description = "Reduces damage taken by 20%, but lowers movement and attack speed by 10%."
 item_texture = ExtResource("3_icon")
+speed_multiplier = 0.9
+attack_speed_multiplier = 0.9
+damage_taken_multiplier = 0.8
 
 [node name="ChipBlindageModule" type="Node2D"]
 script = ExtResource("1_mod")

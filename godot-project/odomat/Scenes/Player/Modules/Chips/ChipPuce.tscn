@@ -11,7 +11,7 @@ module_name = "Puce"
 slot = 3
 description = "Overclocking chip that boosts movement speed."
 item_texture = ExtResource("3_icon")
-speed_bonus = 50.0
+speed_multiplier = 1.3
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_puce_00"]
 atlas = ExtResource("4_sheet")

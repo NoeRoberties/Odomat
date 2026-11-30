@@ -30,4 +30,18 @@ func _format_stats(m: ModuleData) -> String:
 	if m.cooldown_multiplier != 1.0:
 		var pct := (m.cooldown_multiplier - 1.0) * 100.0
 		parts.append("Cd: %+.0f%%" % pct)
+	if m.damage_taken_multiplier != 1.0:
+		parts.append("Dmg taken: %s" % _format_percent(m.damage_taken_multiplier))
+	if m.speed_multiplier != 1.0:
+		parts.append("Move: %s" % _format_percent(m.speed_multiplier))
+	if m.attack_speed_multiplier != 1.0:
+		parts.append("Atk spd: %s" % _format_percent(m.attack_speed_multiplier))
+	if m.dash_charges_bonus != 0:
+		parts.append("Dash: %+d" % m.dash_charges_bonus)
+	if m.dash_recharge_multiplier != 1.0:
+		parts.append("Dash cd: %s" % _format_percent(m.dash_recharge_multiplier))
 	return " | ".join(parts) if not parts.is_empty() else "No bonuses"
+
+
+func _format_percent(multiplier: float) -> String:
+	return "%+.0f%%" % ((multiplier - 1.0) * 100.0)
