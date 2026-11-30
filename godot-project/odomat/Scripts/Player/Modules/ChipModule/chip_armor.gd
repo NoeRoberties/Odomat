@@ -1,4 +1,4 @@
-class_name ChipBlindageModule
+class_name ChipArmorModule
 extends Module
 
 

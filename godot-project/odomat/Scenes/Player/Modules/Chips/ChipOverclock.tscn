@@ -1,86 +1,86 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Player/Modules/ChipModule/chip_puce.gd" id="1_mod"]
+[ext_resource type="Script" path="res://Scripts/Player/Modules/ChipModule/chip_overclock.gd" id="1_mod"]
 [ext_resource type="Script" uid="uid://dshkf1jvbt0hi" path="res://Scripts/Player/Modules/module_data.gd" id="2_data"]
 [ext_resource type="Texture2D" path="res://Assets/Player/Chip/chip_icon.png" id="3_icon"]
 [ext_resource type="Texture2D" path="res://Assets/Player/Chip/chip_module.png" id="4_sheet"]
 
 [sub_resource type="Resource" id="Resource_data"]
 script = ExtResource("2_data")
-module_name = "Puce"
+module_name = "Overclock"
 slot = 3
 description = "Overclocking chip that boosts movement speed."
 item_texture = ExtResource("3_icon")
 speed_multiplier = 1.3
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_00"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_00"]
 atlas = ExtResource("4_sheet")
 region = Rect2(0, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_01"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_01"]
 atlas = ExtResource("4_sheet")
 region = Rect2(64, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_02"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_02"]
 atlas = ExtResource("4_sheet")
 region = Rect2(128, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_03"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_03"]
 atlas = ExtResource("4_sheet")
 region = Rect2(192, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_04"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_04"]
 atlas = ExtResource("4_sheet")
 region = Rect2(256, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_05"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_05"]
 atlas = ExtResource("4_sheet")
 region = Rect2(320, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_10"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_10"]
 atlas = ExtResource("4_sheet")
 region = Rect2(0, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_11"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_11"]
 atlas = ExtResource("4_sheet")
 region = Rect2(64, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_12"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_12"]
 atlas = ExtResource("4_sheet")
 region = Rect2(128, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_13"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_13"]
 atlas = ExtResource("4_sheet")
 region = Rect2(192, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_14"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_14"]
 atlas = ExtResource("4_sheet")
 region = Rect2(256, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_puce_15"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_overclock_15"]
 atlas = ExtResource("4_sheet")
 region = Rect2(320, 64, 64, 64)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_puce"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_overclock"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_00")
+"texture": SubResource("AtlasTexture_overclock_00")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_01")
+"texture": SubResource("AtlasTexture_overclock_01")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_02")
+"texture": SubResource("AtlasTexture_overclock_02")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_03")
+"texture": SubResource("AtlasTexture_overclock_03")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_04")
+"texture": SubResource("AtlasTexture_overclock_04")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_05")
+"texture": SubResource("AtlasTexture_overclock_05")
 }],
 "loop": true,
 "name": &"walk_left",
@@ -88,32 +88,32 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_10")
+"texture": SubResource("AtlasTexture_overclock_10")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_11")
+"texture": SubResource("AtlasTexture_overclock_11")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_12")
+"texture": SubResource("AtlasTexture_overclock_12")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_13")
+"texture": SubResource("AtlasTexture_overclock_13")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_14")
+"texture": SubResource("AtlasTexture_overclock_14")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_puce_15")
+"texture": SubResource("AtlasTexture_overclock_15")
 }],
 "loop": true,
 "name": &"walk_right",
 "speed": 5.0
 }]
 
-[node name="ChipPuceModule" type="Node2D"]
+[node name="ChipOverclockModule" type="Node2D"]
 script = ExtResource("1_mod")
 module_data = SubResource("Resource_data")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-sprite_frames = SubResource("SpriteFrames_puce")
+sprite_frames = SubResource("SpriteFrames_overclock")
 animation = &"walk_left"

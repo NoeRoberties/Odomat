@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Player/Modules/ChipModule/chip_blindage.gd" id="1_mod"]
+[ext_resource type="Script" path="res://Scripts/Player/Modules/ChipModule/chip_armor.gd" id="1_mod"]
 [ext_resource type="Script" uid="uid://dshkf1jvbt0hi" path="res://Scripts/Player/Modules/module_data.gd" id="2_data"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Equipment_Menu_assets/basis_modules_assets/chip_basis_item_texture.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Resource_data"]
 script = ExtResource("2_data")
-module_name = "Blindage"
+module_name = "Armor Plating"
 slot = 3
 description = "Reduces damage taken by 20%, but lowers movement and attack speed by 10%."
 item_texture = ExtResource("3_icon")
@@ -14,7 +14,7 @@ speed_multiplier = 0.9
 attack_speed_multiplier = 0.9
 damage_taken_multiplier = 0.8
 
-[node name="ChipBlindageModule" type="Node2D"]
+[node name="ChipArmorModule" type="Node2D"]
 script = ExtResource("1_mod")
 module_data = SubResource("Resource_data")
 

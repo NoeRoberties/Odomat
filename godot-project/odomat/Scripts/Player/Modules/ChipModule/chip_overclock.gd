@@ -1,4 +1,4 @@
-class_name ChipPuceModule
+class_name ChipOverclockModule
 extends Module
 
 
