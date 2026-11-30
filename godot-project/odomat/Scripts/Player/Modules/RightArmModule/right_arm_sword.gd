@@ -60,7 +60,7 @@ func _try_attack() -> void:
 	if player == null:
 		return
 	var step := _combo_step
-	_cooldown_remaining = COMBO_COOLDOWN[step] / maxf(attack_speed, 0.01)
+	_cooldown_remaining = COMBO_COOLDOWN[step] / maxf(attack_speed * player.attack_speed_multiplier, 0.01)
 	_combo_timer = COMBO_WINDOW
 	_combo_step = (step + 1) % COMBO_DAMAGE.size()
 	_do_attack(player, step)

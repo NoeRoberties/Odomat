@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://brnw2i2klx3j6"]
 
 [ext_resource type="Script" uid="uid://dr1o5ln1mumox" path="res://Scripts/Player/player.gd" id="1_rpqav"]
+[ext_resource type="PackedScene" path="res://Scenes/Player/Head.tscn" id="2_head"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rpqav"]
 size = Vector2(63, 52)
@@ -27,6 +28,8 @@ position = Vector2(5, 1)
 [node name="Collider" type="CollisionShape2D" parent="." unique_id=618857043]
 position = Vector2(0, 0.375)
 shape = SubResource("RectangleShape2D_kyqiw")
+
+[node name="Head" parent="." instance=ExtResource("2_head")]
 
 [connection signal="body_entered" from="Hitbox" to="." method="_on_hitbox_body_entered"]
 [connection signal="body_exited" from="Hitbox" to="." method="_on_hitbox_body_exited"]

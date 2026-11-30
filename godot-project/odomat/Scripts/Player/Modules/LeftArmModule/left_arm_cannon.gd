@@ -73,7 +73,7 @@ func _fire(player: Player, held: float) -> void:
 	var r := 0.0 if held < TAP_THRESHOLD else clampf(held / MAX_CHARGE_TIME, 0.0, 1.0)
 	var size := lerpf(SMALL_SIZE, MAX_SIZE, r)
 	var speed := lerpf(SMALL_SPEED, MAX_SPEED, r)
-	_cooldown_remaining = lerpf(SMALL_COOLDOWN, MAX_COOLDOWN, r)
+	_cooldown_remaining = lerpf(SMALL_COOLDOWN, MAX_COOLDOWN, r) / maxf(player.attack_speed_multiplier, 0.01)
 
 	var origin: Vector2 = _muzzle.global_position
 	var dir := (player.get_global_mouse_position() - origin).normalized()

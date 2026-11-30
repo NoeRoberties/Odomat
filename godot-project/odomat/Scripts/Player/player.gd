@@ -6,6 +6,15 @@ signal health_changed
 
 @export var max_health: int = 100
 
+var speed_bonus: float = 0.0
+var speed_multiplier: float = 1.0
+var attack_speed_multiplier: float = 1.0
+var damage_taken_multiplier: float = 1.0
+var dash_charges_bonus: int = 0
+var dash_recharge_multiplier: float = 1.0
+
+@onready var _head: Module = $Head
+
 var _npc_to_interact: NPC = null
 var _equipped_modules: Dictionary = {
 	"right_arm":  null,
@@ -21,6 +30,12 @@ var _health := max_health
 var _hit_invulnerability: float = 0.0
 
 const HIT_INVULNERABILITY_DURATION: float = 0.25
+const REGEN_DELAY: float = 7.0
+const REGEN_RATE: float = 5.0
+const REGEN_CAP_RATIO: float = 0.6
+
+var _time_since_damage: float = 0.0
+var _regen_progress: float = 0.0
 
 var is_knocked_back := false
 var _knockback_velocity := Vector2.ZERO
@@ -77,6 +92,22 @@ func _open_menu(menu_scene: PackedScene, menu_node_name: String) -> void:
 
 func _process(delta: float) -> void:
 	_hit_invulnerability = maxf(0.0, _hit_invulnerability - delta)
+	_time_since_damage += delta
+	_regenerate(delta)
+
+
+func _regenerate(delta: float) -> void:
+	var cap := int(max_health * REGEN_CAP_RATIO)
+	if _time_since_damage < REGEN_DELAY or _health >= cap:
+		_regen_progress = 0.0
+		return
+	_regen_progress += REGEN_RATE * delta
+	var gained := int(_regen_progress)
+	if gained == 0:
+		return
+	_regen_progress -= gained
+	_health = mini(_health + gained, cap)
+	emit_signal("health_changed", _health, max_health)
 
 
 func _physics_process(delta: float) -> void:
@@ -90,6 +121,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _play_damage_blink() -> void:
+	_head._animate_blink()
 	for slot in _equipped_modules:
 		if (_equipped_modules[slot] == null):
 			continue
@@ -130,6 +162,8 @@ func _refresh_module_slot(slot: String) -> void:
 	_equipped_modules[slot] = next_module
 	if next_module != null:
 		add_child(next_module)
+		if slot != "brain_chip":
+			move_child(next_module, _head.get_index())
 		next_module.on_equip(self)
 
 
@@ -137,6 +171,8 @@ func take_damage(damage: int, attacker_position: Vector2 = Vector2.ZERO, knockba
 	if _hit_invulnerability > 0.0:
 		return
 	_hit_invulnerability = HIT_INVULNERABILITY_DURATION
+	_time_since_damage = 0.0
+	damage = roundi(damage * damage_taken_multiplier)
 	_health -= damage
 	# Notify listeners (HUD)
 	emit_signal("health_changed", _health, max_health)
@@ -155,6 +191,7 @@ func apply_knockback(knockback_velocity: Vector2) -> void:
 
 
 func update_animation(move_dir: Vector2) -> void:
+	_head.update_animation(move_dir)
 	for slot in _equipped_modules:
 		if _equipped_modules[slot] != null:
 			_equipped_modules[slot].update_animation(move_dir)
