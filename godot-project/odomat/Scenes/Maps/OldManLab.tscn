@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://duhyafo6xupe2"]
 
-[ext_resource type="Texture2D" uid="uid://dsw73d2puv3qe" path="res://Assets/Map/Lab_OldMan/Labo_vieuxfoue.png" id="1_6rheg"]
+[ext_resource type="Texture2D" uid="uid://diedahd716okl" path="res://Assets/Map/Lab_OldMan/Labo_vieuxfoue.png" id="1_6rheg"]
 [ext_resource type="Script" uid="uid://cxr3lx3m1i3f1" path="res://Scripts/Maps/old_man_lab.gd" id="1_416ka"]
 [ext_resource type="PackedScene" uid="uid://brnw2i2klx3j6" path="res://Scenes/Player/Player.tscn" id="2_ognfd"]
 [ext_resource type="PackedScene" uid="uid://dtqm6mc60fbp6" path="res://Scenes/NPCs/NPC.tscn" id="2_skcjh"]
-[ext_resource type="Texture2D" uid="uid://b8ir8edunkkf4" path="res://Assets/Old_man/OldMan.png" id="3_416ka"]
+[ext_resource type="Texture2D" uid="uid://b5ltrdxavx71m" path="res://Assets/Old_man/OldMan.png" id="3_416ka"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_skcjh"]
 atlas = ExtResource("1_6rheg")
@@ -65,7 +65,7 @@ animations = [{
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fwkfi"]
 atlas = ExtResource("1_6rheg")
-region = Rect2(2203.6028, 386.49994, 274.00024, 55.00003)
+region = Rect2(2203.6028, 386.49994, 274.00024, 70.50006)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6rheg"]
 size = Vector2(524, 112)
@@ -98,7 +98,7 @@ size = Vector2(42.394783, 27.041039)
 size = Vector2(174.68716, 67.10795)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jc60t"]
-size = Vector2(308, 28)
+size = Vector2(308, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ibjqp"]
 size = Vector2(76.37453, 21.220276)
@@ -160,7 +160,7 @@ position = Vector2(787, 649)
 scale = Vector2(1.15, 1.15)
 
 [node name="Lamps" type="Sprite2D" parent="." unique_id=1294631476]
-position = Vector2(800, 465)
+position = Vector2(800, 474.99997)
 scale = Vector2(1.44, 1.461681)
 texture = SubResource("AtlasTexture_fwkfi")
 
@@ -236,7 +236,7 @@ rotation = -1.0919477
 shape = SubResource("RectangleShape2D_6p02m")
 
 [node name="CollisionShape2D14" type="CollisionShape2D" parent="Collisions" unique_id=794642258]
-position = Vector2(809, 526)
+position = Vector2(809, 532)
 shape = SubResource("RectangleShape2D_jc60t")
 
 [node name="Exit" type="Area2D" parent="." unique_id=1897958881]
