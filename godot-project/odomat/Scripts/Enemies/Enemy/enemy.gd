@@ -21,6 +21,7 @@ func _ready() -> void:
 	_health_bar = HEALTH_BAR_SCENE.instantiate()
 	_place_health_bar()
 	_on_ready()
+	DropShadow.attach(self, _get_shadow_offset(), _get_shadow_radii())
 	_health_bar.setMaxHP(_health)
 	add_child(_health_bar)
 
@@ -77,6 +78,16 @@ func _on_damage(damage: int, attacker_position: Vector2, knockback_force: float)
 ## Overrite this function to choose health bar placement
 func _place_health_bar() -> void:
 	_health_bar.position = Vector2.ZERO
+
+
+## Override to customize drop shadow offset relative to the enemy origin
+func _get_shadow_offset() -> Vector2:
+	return Vector2(0.0, 16.0)
+
+
+## Override to customize drop shadow ellipse radii
+func _get_shadow_radii() -> Vector2:
+	return Vector2(20.0, 9.0)
 
 
 ## Function to make the enemy sprite blink in red 

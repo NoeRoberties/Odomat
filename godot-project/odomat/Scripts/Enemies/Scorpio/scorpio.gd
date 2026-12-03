@@ -95,6 +95,14 @@ func _place_health_bar() -> void:
 	_health_bar.position = HEALTH_BAR_POSITION
 
 
+func _get_shadow_offset() -> Vector2:
+	return Vector2(30.0, 42.0)
+
+
+func _get_shadow_radii() -> Vector2:
+	return Vector2(38.0, 15.0)
+
+
 func _state_idle() -> void:
 	velocity = Vector2.ZERO
 	if _animated_sprite.animation != "idle":

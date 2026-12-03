@@ -38,6 +38,7 @@ func _ready() -> void:
 	ModulesInventory.module_equipped.connect(_on_module_equipped)
 	ModulesInventory.module_unequipped.connect(_on_module_unequipped)
 	_refresh_all_modules()
+	DropShadow.attach(self, Vector2(0.0, 27.0), Vector2(18.0, 7.5))
 	var root = get_tree().root
 	var hud = hud_scene.instantiate()
 	root.call_deferred("add_child", hud)

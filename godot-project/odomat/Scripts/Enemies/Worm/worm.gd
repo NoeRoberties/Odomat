@@ -35,6 +35,14 @@ func _place_health_bar() -> void:
 	_health_bar.position = HEALTH_BAR_POSITION
 
 
+func _get_shadow_offset() -> Vector2:
+	return Vector2(0.0, 58.0)
+
+
+func _get_shadow_radii() -> Vector2:
+	return Vector2(24.0, 9.0)
+
+
 func _find_player() -> void:
 	_player = get_parent().get_node_or_null("Player")
 

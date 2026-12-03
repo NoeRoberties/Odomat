@@ -11,6 +11,7 @@ func _ready() -> void:
 	%AnimatedSprite2D.sprite_frames = _sprite_frames
 	if %AnimatedSprite2D.sprite_frames.has_animation("default"):
 		%AnimatedSprite2D.play("default")
+	DropShadow.attach(self, Vector2(-2.0, 28.0), Vector2(19.0, 8.0))
 
 
 func _launch_dialogue() -> void:

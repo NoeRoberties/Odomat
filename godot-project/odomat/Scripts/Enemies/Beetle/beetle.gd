@@ -70,6 +70,14 @@ func _place_health_bar() -> void:
 	_health_bar.position = HEALTH_BAR_POSITION
 
 
+func _get_shadow_offset() -> Vector2:
+	return Vector2(0.0, 20.0)
+
+
+func _get_shadow_radii() -> Vector2:
+	return Vector2(24.0, 10.5)
+
+
 func _load_attack() -> void:
 	velocity = Vector2.ZERO
 	_state = State.LOADING
