@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://burm5nmfd5srm"]
+
+[ext_resource type="PackedScene" uid="uid://brnw2i2klx3j6" path="res://Scenes/Player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://bt0v6otv2yemi" path="res://Scenes/Enemies/ChargerBoss/ChargerBoss.tscn" id="2_charger"]
+
+[node name="BossTest" type="Node2D" unique_id=1190756873]
+
+[node name="Player" parent="." unique_id=469297318 instance=ExtResource("1_player")]
+position = Vector2(180, 300)
+
+[node name="ChargerBoss" parent="." unique_id=520031856 instance=ExtResource("2_charger")]
+position = Vector2(180, 100)

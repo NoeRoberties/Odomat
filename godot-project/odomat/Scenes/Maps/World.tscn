@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://cp1qgq66wl8xa" path="res://Scripts/Maps/world.gd" id="2_World"]
 [ext_resource type="PackedScene" uid="uid://dpt76ag0jeexs" path="res://Scenes/Enemies/Beetle/Beetle.tscn" id="3_7g83o"]
 [ext_resource type="PackedScene" uid="uid://cuyrth054w2hu" path="res://Scenes/Enemies/Scorpio/Scorpio.tscn" id="4_87k0f"]
-[ext_resource type="PackedScene" uid="uid://bt0v6otv2yemi" path="res://Scenes/Enemies/ChargerBoss/ChargerBoss.tscn" id="6_charger"]
 
 [node name="World" type="Node2D" unique_id=420205900]
 y_sort_enabled = true
@@ -17,11 +16,3 @@ position = Vector2(1825, 375)
 
 [node name="Beetle" parent="." unique_id=1381557161 instance=ExtResource("3_7g83o")]
 position = Vector2(2099, 388)
-
-[node name="ChargerBoss" parent="." unique_id=888777111 instance=ExtResource("6_charger")]
-position = Vector2(180, 100)
-create_arena_visual = true
-
-[node name="ChargerBoss2" parent="." unique_id=888777112 instance=ExtResource("6_charger")]
-position = Vector2(300, 100)
-create_arena_visual = false
