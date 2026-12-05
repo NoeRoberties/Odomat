@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cxr3lx3m1i3f1" path="res://Scripts/Maps/old_man_lab.gd" id="1_2icv3"]
 [ext_resource type="Texture2D" uid="uid://davsf0v6ltk0o" path="res://Assets/Map/EuclydeHouse/euclyde_house_furnitures.png" id="2_m5mob"]
 [ext_resource type="PackedScene" uid="uid://dtqm6mc60fbp6" path="res://Scenes/NPCs/NPC.tscn" id="3_g2354"]
-[ext_resource type="Texture2D" uid="uid://dqo2d48iogftv" path="res://Assets/NPC/Euclyde/Euclyde.png" id="4_7etuj"]
+[ext_resource type="Texture2D" uid="uid://ba61batguv52w" path="res://Assets/NPC/Euclyde/euclyde.png" id="4_7etuj"]
 [ext_resource type="PackedScene" uid="uid://brnw2i2klx3j6" path="res://Scenes/Player/Player.tscn" id="5_e7jjc"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_skcjh"]

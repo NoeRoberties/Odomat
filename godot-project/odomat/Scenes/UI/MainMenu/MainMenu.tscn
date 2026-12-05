@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://vm2c1gq655iw"]
 
 [ext_resource type="Script" uid="uid://dydbtwpr6lfvj" path="res://Scripts/UI/MainMenu/main_menu.gd" id="1_h2k81"]
-[ext_resource type="Texture2D" uid="uid://cmtst2ulyet3i" path="res://Assets/UI/Main_Menu_Anim/bg_main_menu_0001.png" id="2_ehq06"]
-[ext_resource type="Texture2D" uid="uid://ddeuc7o5jl4n8" path="res://Assets/UI/button_neon.png" id="3_gwdte"]
+[ext_resource type="Texture2D" uid="uid://bn5vc15dpvubp" path="res://Assets/UI/Main_Menu_Anim/bg_main_menu_0001.png" id="2_ehq06"]
+[ext_resource type="Texture2D" uid="uid://bx4cncfx83uos" path="res://Assets/UI/button_neon.png" id="3_gwdte"]
 [ext_resource type="FontFile" uid="uid://c4u13bcvldcjo" path="res://Assets/Fonts/VCR_OSD_MONO_1.001.ttf" id="4_font"]
-[ext_resource type="Texture2D" uid="uid://dtob2gh1exhxi" path="res://Assets/UI/Odomat_logo.png" id="5_logo"]
-[ext_resource type="Texture2D" uid="uid://caftd348ak0jt" path="res://Assets/UI/slider_grabb.png" id="6_67d64"]
+[ext_resource type="Texture2D" uid="uid://dv2hcupnvvuxt" path="res://Assets/UI/odomat_logo.png" id="5_logo"]
+[ext_resource type="Texture2D" uid="uid://hryninmku8sj" path="res://Assets/UI/slider_grabb.png" id="6_67d64"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Common/MenuButton.tscn" id="8_menu_button"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tbwd8"]

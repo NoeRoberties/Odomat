@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bo26nh3e2i3b7"]
 
-[ext_resource type="Texture2D" uid="uid://cqct5n5k7v6x" path="res://Assets/Enemy/Mobs/Worm/Worm.png" id="1_8ltl7"]
+[ext_resource type="Texture2D" uid="uid://bqn6kjpj6eret" path="res://Assets/Enemy/Mobs/Worm/worm.png" id="1_8ltl7"]
 [ext_resource type="Script" uid="uid://bpreryfiypod0" path="res://Scripts/Enemies/Worm/worm.gd" id="1_b45c2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_b45c2"]

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cuyrth054w2hu"]
 
 [ext_resource type="Script" uid="uid://chryh12f7kkfn" path="res://Scripts/Enemies/Scorpio/scorpio.gd" id="1_5wdew"]
-[ext_resource type="Texture2D" uid="uid://dxknut004cda4" path="res://Assets/Enemy/Mobs/Scorpion/Scorpion.png" id="3_ylibe"]
+[ext_resource type="Texture2D" uid="uid://doe386tkfhyq2" path="res://Assets/Enemy/Mobs/Scorpio/scorpio.png" id="3_ylibe"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_g557x"]
 atlas = ExtResource("3_ylibe")
