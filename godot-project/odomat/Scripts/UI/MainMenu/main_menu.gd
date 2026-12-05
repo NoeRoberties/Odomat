@@ -9,7 +9,7 @@ const SUPPORTED_RESOLUTIONS: Array[Vector2i] = [
 ]
 const BG_FRAME_COUNT: int = 57
 const BG_FRAME_RATE: float = 10.0 # 10 frames per second
-const BG_FRAME_PATH_TEMPLATE: String = "res://Assets/UI/Main_Menu_Anim/bg_main_menu_%04d.png"
+const BG_FRAME_PATH_TEMPLATE: String = "res://Assets/UI/MainMenuAnimation/bg_main_menu_%04d.png"
 
 @onready var _texture_rect: TextureRect = $TextureRect
 @onready var _odomat_logo: TextureRect = %OdomatLogo
