@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://buiapsjgeb8pt" path="res://Assets/Player/chest_head.png" id="3_xib44"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_rncbi"]
-load_path = "res://.godot/imported/chip_basis_item_texture.png-bb0ea994f919619d95c464c50525e5ca.ctex"
+load_path = "res://.godot/imported/chip_basic_icon.png-64667b940f1536bdefc427435d4e1110.ctex"
 
 [sub_resource type="Resource" id="Resource_data"]
 script = ExtResource("2_data")
