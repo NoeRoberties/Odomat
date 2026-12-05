@@ -1,49 +1,49 @@
 [gd_scene format=3 uid="uid://duhyafo6xupe2"]
 
-[ext_resource type="Texture2D" uid="uid://diedahd716okl" path="res://Assets/Map/Lab_OldMan/Labo_vieuxfoue.png" id="1_6rheg"]
-[ext_resource type="Script" uid="uid://cxr3lx3m1i3f1" path="res://Scripts/Maps/old_man_lab.gd" id="1_416ka"]
-[ext_resource type="PackedScene" uid="uid://brnw2i2klx3j6" path="res://Scenes/Player/Player.tscn" id="2_ognfd"]
-[ext_resource type="PackedScene" uid="uid://dtqm6mc60fbp6" path="res://Scenes/NPCs/NPC.tscn" id="2_skcjh"]
-[ext_resource type="Texture2D" uid="uid://b5ltrdxavx71m" path="res://Assets/Old_man/OldMan.png" id="3_416ka"]
+[ext_resource type="Script" uid="uid://cxr3lx3m1i3f1" path="res://Scripts/Maps/old_man_lab.gd" id="1_2icv3"]
+[ext_resource type="Texture2D" uid="uid://davsf0v6ltk0o" path="res://Assets/Map/EuclydeHouse/euclyde_house_furnitures.png" id="2_m5mob"]
+[ext_resource type="PackedScene" uid="uid://dtqm6mc60fbp6" path="res://Scenes/NPCs/NPC.tscn" id="3_g2354"]
+[ext_resource type="Texture2D" uid="uid://dqo2d48iogftv" path="res://Assets/NPC/Euclyde/Euclyde.png" id="4_7etuj"]
+[ext_resource type="PackedScene" uid="uid://brnw2i2klx3j6" path="res://Scenes/Player/Player.tscn" id="5_e7jjc"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_skcjh"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(0, 0, 625.6231, 682)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6rheg"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(703.4713, 294.39398, 490.22266, 300.34772)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ognfd"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(1238.5735, 342.72583, 276.18176, 169.16132)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_416ka"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(1545.0992, 411.74384, 103.305786, 78.51242)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_54uly"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(1732.5591, 367.85962, 115.70264, 127.272766)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rf2br"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(2008.0002, 350.00006, 100, 172.00006)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qv2dn"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(2203.6028, 441.49997, 274.00024, 66.00003)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mos8o"]
-atlas = ExtResource("3_416ka")
+atlas = ExtResource("4_7etuj")
 region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6p02m"]
-atlas = ExtResource("3_416ka")
+atlas = ExtResource("4_7etuj")
 region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jc60t"]
-atlas = ExtResource("3_416ka")
+atlas = ExtResource("4_7etuj")
 region = Rect2(0, 64, 64, 64)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ibjqp"]
@@ -64,7 +64,7 @@ animations = [{
 }]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fwkfi"]
-atlas = ExtResource("1_6rheg")
+atlas = ExtResource("2_m5mob")
 region = Rect2(2203.6028, 386.49994, 274.00024, 70.50006)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6rheg"]
@@ -104,7 +104,7 @@ size = Vector2(308, 16)
 size = Vector2(76.37453, 21.220276)
 
 [node name="OldManLab" type="Node2D" unique_id=1603672143]
-script = ExtResource("1_416ka")
+script = ExtResource("1_2icv3")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=439222132]
 offset_left = -1006.0
@@ -148,14 +148,14 @@ position = Vector2(800, 553)
 scale = Vector2(1.44, 1.461681)
 texture = SubResource("AtlasTexture_qv2dn")
 
-[node name="NPC" parent="." unique_id=714362369 instance=ExtResource("2_skcjh")]
+[node name="NPC" parent="." unique_id=714362369 instance=ExtResource("3_g2354")]
 position = Vector2(429, 558.00006)
 scale = Vector2(1.2, 1.2)
 _dialogues = Array[String](["Oh! You're finally awake!", "You were in very bad state when I picked you up.", "I gave you a little upgrade too. You have a new \"Bionic Sword\" module!", "You can check all your modules by pressing 'E' by the way.", "If you want to test it you can go outside. Right now there is plenty of creatures that are wandering close to here."])
 _sprite_frames = SubResource("SpriteFrames_ibjqp")
 _name = "Edgar"
 
-[node name="Player" parent="." unique_id=979638911 instance=ExtResource("2_ognfd")]
+[node name="Player" parent="." unique_id=979638911 instance=ExtResource("5_e7jjc")]
 position = Vector2(787, 649)
 scale = Vector2(1.15, 1.15)
 
