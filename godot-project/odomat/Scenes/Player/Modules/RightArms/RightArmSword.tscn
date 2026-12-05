@@ -2,14 +2,16 @@
 
 [ext_resource type="Script" uid="uid://daebdyth45vwx" path="res://Scripts/Player/Modules/RightArmModule/right_arm_sword.gd" id="1_snbx1"]
 [ext_resource type="Script" uid="uid://dshkf1jvbt0hi" path="res://Scripts/Player/Modules/module_data.gd" id="2_612gy"]
-[ext_resource type="Texture2D" uid="uid://0ox73dmbic0n" path="res://Assets/UI/Equipment_Menu_assets/basis_modules_assets/right_arm_basis_item_texture.png" id="3_item_tex"]
 [ext_resource type="Texture2D" uid="uid://d1c46mobmoo8y" path="res://Assets/Player/RightArm/RightArmEnergeticSword/right_arm_enrgetic_sword.png" id="4_sword_arm"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_2c03d"]
+load_path = "res://.godot/imported/right_arm_basis_item_texture.png-2bc8361b0ec9992df7c0a3f74ebb3781.ctex"
 
 [sub_resource type="Resource" id="Resource_data"]
 script = ExtResource("2_612gy")
 module_name = "Right Arm (Idle)"
 description = "Placeholder right arm module with no active behavior yet."
-item_texture = ExtResource("3_item_tex")
+item_texture = SubResource("CompressedTexture2D_2c03d")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2pmks"]
 atlas = ExtResource("4_sword_arm")

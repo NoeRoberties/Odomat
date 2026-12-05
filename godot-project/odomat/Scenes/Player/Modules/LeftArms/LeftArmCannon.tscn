@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bce4qbbgy0ctb" path="res://Scripts/Player/Modules/LeftArmModule/left_arm_cannon.gd" id="1_dm8c5"]
 [ext_resource type="Script" uid="uid://dshkf1jvbt0hi" path="res://Scripts/Player/Modules/module_data.gd" id="2_ljj52"]
-[ext_resource type="Texture2D" uid="uid://c8aqudvh3wld2" path="res://Assets/Player/LeftArm/left_arm_cannon.png" id="3_cannon"]
+[ext_resource type="Texture2D" uid="uid://drp13l70ek5l2" path="res://Assets/Player/LeftArm/left_arm_cannon.png" id="3_cannon"]
 
 [sub_resource type="Resource" id="Resource_lnuxo"]
 script = ExtResource("2_ljj52")

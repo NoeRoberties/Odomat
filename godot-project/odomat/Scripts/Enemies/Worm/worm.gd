@@ -25,7 +25,7 @@ func _on_ready() -> void:
 	_gain_immunity()
 
 
-func _on_damage(damage: int, attacker_position: Vector2, knockback_force: float) -> void:
+func _on_damage(_attacker_position: Vector2, _knockback_force: float) -> void:
 	_animated_sprite.play("hurt")
 	await _animated_sprite.animation_finished
 	_animated_sprite.play("confused")

@@ -52,7 +52,7 @@ func _on_physics_process(_delta: float) -> void:
 	_handle_collision()
 
 
-func _on_damage(damage: int, attacker_position: Vector2, knockback_force: float) -> void:
+func _on_damage(attacker_position: Vector2, knockback_force: float) -> void:
 	if knockback_force > 0 and attacker_position != Vector2.ZERO:
 		var kb_dir := (global_position - attacker_position)
 		if kb_dir.length_squared() == 0.0:

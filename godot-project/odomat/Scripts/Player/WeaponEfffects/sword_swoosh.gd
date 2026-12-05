@@ -11,7 +11,7 @@ var _attack_position: Vector2
 var _knockback_force: float = 0.0
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var _shapes: Array[CollisionShape2D] = [
+@onready var _shapes: Array[CollisionPolygon2D] = [
 	$Area2D/Hit1Shape,
 	$Area2D/Hit2Shape,
 	$Area2D/Hit3Shape,

@@ -1,37 +1,57 @@
 [gd_scene format=3 uid="uid://duhyafo6xupe2"]
 
 [ext_resource type="Script" uid="uid://cxr3lx3m1i3f1" path="res://Scripts/Maps/old_man_lab.gd" id="1_2icv3"]
-[ext_resource type="Texture2D" uid="uid://davsf0v6ltk0o" path="res://Assets/Map/EuclydeHouse/euclyde_house_furnitures.png" id="2_m5mob"]
 [ext_resource type="PackedScene" uid="uid://dtqm6mc60fbp6" path="res://Scenes/NPCs/NPC.tscn" id="3_g2354"]
-[ext_resource type="Texture2D" uid="uid://ba61batguv52w" path="res://Assets/NPC/Euclyde/euclyde.png" id="4_7etuj"]
+[ext_resource type="Texture2D" uid="uid://bvtc68p7icqd1" path="res://Assets/NPC/Euclyde/euclyde.png" id="4_7etuj"]
 [ext_resource type="PackedScene" uid="uid://brnw2i2klx3j6" path="res://Scenes/Player/Player.tscn" id="5_e7jjc"]
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_5q0he"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_skcjh"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_5q0he")
 region = Rect2(0, 0, 625.6231, 682)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_2icv3"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_6rheg"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_2icv3")
 region = Rect2(703.4713, 294.39398, 490.22266, 300.34772)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_m5mob"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_ognfd"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_m5mob")
 region = Rect2(1238.5735, 342.72583, 276.18176, 169.16132)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_g2354"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_416ka"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_g2354")
 region = Rect2(1545.0992, 411.74384, 103.305786, 78.51242)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_7etuj"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_54uly"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_7etuj")
 region = Rect2(1732.5591, 367.85962, 115.70264, 127.272766)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_e7jjc"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_rf2br"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_e7jjc")
 region = Rect2(2008.0002, 350.00006, 100, 172.00006)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dkp78"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_qv2dn"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_dkp78")
 region = Rect2(2203.6028, 441.49997, 274.00024, 66.00003)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mos8o"]
@@ -63,8 +83,11 @@ animations = [{
 "speed": 4.0
 }]
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_4gjdk"]
+load_path = "res://.godot/imported/euclyde_house_furnitures.png-f2d3ab41aa83c6efd79c9a6b97535f4f.ctex"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_fwkfi"]
-atlas = ExtResource("2_m5mob")
+atlas = SubResource("CompressedTexture2D_4gjdk")
 region = Rect2(2203.6028, 386.49994, 274.00024, 70.50006)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6rheg"]
