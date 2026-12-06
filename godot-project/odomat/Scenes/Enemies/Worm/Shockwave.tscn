@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://tmnsj2r0h66l"]
 
 [ext_resource type="Script" uid="uid://bon80ma2shpi4" path="res://Scripts/Enemies/Worm/shockwave.gd" id="1_exjsh"]
-[ext_resource type="Texture2D" uid="uid://3vgrbhwqrdcm" path="res://Assets/Enemy/Mobs/Worm/AOE_Effect.png" id="2_freyn"]
+[ext_resource type="Texture2D" uid="uid://cuxa00fugickg" path="res://Assets/Enemy/Mobs/Worm/shockwave.png" id="2_freyn"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8mkad"]
 atlas = ExtResource("2_freyn")

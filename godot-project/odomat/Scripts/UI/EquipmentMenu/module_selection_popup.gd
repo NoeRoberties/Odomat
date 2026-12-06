@@ -2,9 +2,6 @@
 ## Utilisé par EquipmentMenu : appelez open_for_slot() pour ouvrir.
 extends Control
 
-## Émis quand l'utilisateur clique ✕ pour fermer le popup.
-signal popup_closed
-
 const ElementScene: PackedScene = preload("res://Scenes/UI/EquipmentMenu/ModuleListElement.tscn")
 
 const SLOT_LABELS: Dictionary = {

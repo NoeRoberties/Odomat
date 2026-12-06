@@ -1,12 +1,24 @@
 [gd_scene format=3 uid="uid://vm2c1gq655iw"]
 
 [ext_resource type="Script" uid="uid://dydbtwpr6lfvj" path="res://Scripts/UI/MainMenu/main_menu.gd" id="1_h2k81"]
-[ext_resource type="Texture2D" uid="uid://cmtst2ulyet3i" path="res://Assets/UI/Main_Menu_Anim/bg_main_menu_0001.png" id="2_ehq06"]
-[ext_resource type="Texture2D" uid="uid://ddeuc7o5jl4n8" path="res://Assets/UI/button_neon.png" id="3_gwdte"]
 [ext_resource type="FontFile" uid="uid://c4u13bcvldcjo" path="res://Assets/Fonts/VCR_OSD_MONO_1.001.ttf" id="4_font"]
-[ext_resource type="Texture2D" uid="uid://dtob2gh1exhxi" path="res://Assets/UI/Odomat_logo.png" id="5_logo"]
-[ext_resource type="Texture2D" uid="uid://caftd348ak0jt" path="res://Assets/UI/slider_grabb.png" id="6_67d64"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/Common/MenuButton.tscn" id="8_menu_button"]
+[ext_resource type="Texture2D" uid="uid://hryninmku8sj" path="res://Assets/UI/slider_grabb.png" id="6_67d64"]
+[ext_resource type="PackedScene" uid="uid://bbhd11ds5jwwf" path="res://Scenes/UI/Common/MenuButton.tscn" id="8_menu_button"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_gwdte"]
+load_path = "res://.godot/imported/bg_main_menu_0001.png-161d363e10141e31f5e8b545d9a6fa41.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_7nukq"]
+load_path = "res://.godot/imported/odomat_logo.png-4d3dfaa2367cf3d18956d1cf4ac825b4.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_tc2ed"]
+load_path = "res://.godot/imported/button_neon.png-9601298029f2a4b2eb38c32c972e6f57.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_67d64"]
+load_path = "res://.godot/imported/button_neon.png-9601298029f2a4b2eb38c32c972e6f57.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_6swpd"]
+load_path = "res://.godot/imported/button_neon.png-9601298029f2a4b2eb38c32c972e6f57.ctex"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tbwd8"]
 bg_color = Color(0.1254902, 0.12156863, 0.14117648, 1)
@@ -60,6 +72,12 @@ corner_radius_bottom_left = 4
 expand_margin_top = 1.0
 expand_margin_bottom = 1.0
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_u8hla"]
+load_path = "res://.godot/imported/button_neon.png-9601298029f2a4b2eb38c32c972e6f57.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_tbwd8"]
+load_path = "res://.godot/imported/button_neon.png-9601298029f2a4b2eb38c32c972e6f57.ctex"
+
 [node name="MainMenu" type="CanvasLayer" unique_id=24892261]
 process_mode = 3
 script = ExtResource("1_h2k81")
@@ -70,7 +88,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_ehq06")
+texture = SubResource("CompressedTexture2D_gwdte")
 expand_mode = 1
 stretch_mode = 6
 
@@ -83,7 +101,7 @@ offset_right = 1602.0
 offset_bottom = 250.0
 size_flags_horizontal = 4
 mouse_filter = 2
-texture = ExtResource("5_logo")
+texture = SubResource("CompressedTexture2D_7nukq")
 expand_mode = 1
 stretch_mode = 5
 
@@ -102,18 +120,21 @@ grow_vertical = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="StartGameButton" parent="MainVBoxContainer" instance=ExtResource("8_menu_button") unique_name_in_owner=true]
-custom_minimum_size = Vector2(250, 110)
+[node name="StartGameButton" parent="MainVBoxContainer" unique_id=1044193491 instance=ExtResource("8_menu_button")]
+layout_mode = 2
 button_text = "Start Game"
-font_size = 22
-[node name="SettingsButton" parent="MainVBoxContainer" instance=ExtResource("8_menu_button") unique_name_in_owner=true]
-custom_minimum_size = Vector2(250, 110)
+button_sprite = SubResource("CompressedTexture2D_tc2ed")
+
+[node name="SettingsButton" parent="MainVBoxContainer" unique_id=1182973923 instance=ExtResource("8_menu_button")]
+layout_mode = 2
 button_text = "Settings"
-font_size = 22
-[node name="QuitButton" parent="MainVBoxContainer" instance=ExtResource("8_menu_button") unique_name_in_owner=true]
-custom_minimum_size = Vector2(250, 110)
+button_sprite = SubResource("CompressedTexture2D_67d64")
+
+[node name="QuitButton" parent="MainVBoxContainer" unique_id=1438786482 instance=ExtResource("8_menu_button")]
+layout_mode = 2
 button_text = "Quit"
-font_size = 22
+button_sprite = SubResource("CompressedTexture2D_6swpd")
+
 [node name="SettingVBoxContainer" type="VBoxContainer" parent="." unique_id=2001513724]
 unique_name_in_owner = true
 visible = false
@@ -185,14 +206,20 @@ theme_override_fonts/font = ExtResource("4_font")
 text = "100%"
 horizontal_alignment = 2
 
-[node name="ApplyResolutionButton" parent="SettingVBoxContainer" instance=ExtResource("8_menu_button") unique_name_in_owner=true]
+[node name="ApplyResolutionButton" parent="SettingVBoxContainer" unique_id=2029462843 instance=ExtResource("8_menu_button")]
 custom_minimum_size = Vector2(280, 90)
+layout_mode = 2
 button_text = "Apply Resolution"
 font_size = 17
-[node name="BackButton" parent="SettingVBoxContainer" instance=ExtResource("8_menu_button") unique_name_in_owner=true]
+button_sprite = SubResource("CompressedTexture2D_u8hla")
+
+[node name="BackButton" parent="SettingVBoxContainer" unique_id=1862105658 instance=ExtResource("8_menu_button")]
 custom_minimum_size = Vector2(220, 80)
+layout_mode = 2
 button_text = "Back"
 font_size = 17
+button_sprite = SubResource("CompressedTexture2D_tbwd8")
+
 [connection signal="menu_pressed" from="MainVBoxContainer/StartGameButton" to="." method="_on_start_game_button_pressed"]
 [connection signal="menu_pressed" from="MainVBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="menu_pressed" from="MainVBoxContainer/QuitButton" to="." method="_on_quit_button_pressed"]

@@ -80,7 +80,7 @@ func _on_physics_process(delta: float) -> void:
 		move_and_slide()
 
 
-func _on_damage(_damage: int, attacker_position: Vector2, knockback_force: float) -> void:
+func _on_damage(attacker_position: Vector2, knockback_force: float) -> void:
 	if attacker_position != Vector2.ZERO:
 		var dir := (global_position - attacker_position).normalized()
 		_knockback_velocity = dir * knockback_force

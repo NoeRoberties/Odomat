@@ -1,16 +1,18 @@
 [gd_scene format=3 uid="uid://h1l2bndrv7ra"]
 
 [ext_resource type="Script" uid="uid://80yxfvrjks1x" path="res://Scripts/Player/Modules/LegsModule/legs_basic.gd" id="1_i2epd"]
-[ext_resource type="Texture2D" uid="uid://c35rkbtbu3fkd" path="res://Assets/UI/Equipment_Menu_assets/basis_modules_assets/legs_basis_item_texture.png" id="2_h1r3d"]
 [ext_resource type="Script" uid="uid://dshkf1jvbt0hi" path="res://Scripts/Player/Modules/module_data.gd" id="2_v1p42"]
-[ext_resource type="Texture2D" uid="uid://kxogo8g781ul" path="res://Assets/Player/Legs/legs_default.png" id="3_h1r3d"]
+[ext_resource type="Texture2D" uid="uid://bs28wmpka5ee8" path="res://Assets/Player/Legs/LegsPropulsionLegs/legs_propulsion_legs.png" id="3_h1r3d"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_i2epd"]
+load_path = "res://.godot/imported/legs_propulsion_legs_icon.png-f351c9e85b5b985b5fe373a8b1ff5c44.ctex"
 
 [sub_resource type="Resource" id="Resource_data"]
 script = ExtResource("2_v1p42")
 module_name = "Basic Legs"
 slot = 2
 description = "Default locomotion module."
-item_texture = ExtResource("2_h1r3d")
+item_texture = SubResource("CompressedTexture2D_i2epd")
 
 [sub_resource type="Gradient" id="Gradient_tf83h"]
 colors = PackedColorArray(1, 1, 0, 1, 1, 1, 0, 1)
