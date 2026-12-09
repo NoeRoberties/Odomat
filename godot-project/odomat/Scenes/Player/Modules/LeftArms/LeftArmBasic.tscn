@@ -2,76 +2,78 @@
 
 [ext_resource type="Script" uid="uid://c8q8cmqdfkvm6" path="res://Scripts/Player/Modules/LeftArmModule/left_arm_basic.gd" id="1_5wyh7"]
 [ext_resource type="Script" uid="uid://dshkf1jvbt0hi" path="res://Scripts/Player/Modules/module_data.gd" id="2_ljj52"]
-[ext_resource type="Texture2D" uid="uid://clrj4epdm74sr" path="res://Assets/UI/Equipment_Menu_assets/basis_modules_assets/left_arm_basis_item_texture.png" id="2_mwv4w"]
-[ext_resource type="Texture2D" uid="uid://dels2rbfx2lor" path="res://Assets/Player/LeftArm/left_arm_default.png" id="3_ljj52"]
+[ext_resource type="Texture2D" uid="uid://3lmya6lc07nl" path="res://Assets/Player/LeftArm/LeftArmBasic/left_arm_basic.png" id="3_cb631"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_cb631"]
+load_path = "res://.godot/imported/left_arm_basic_icon.png-7b679654e63695154e369a9360c1c9d4.ctex"
 
 [sub_resource type="Resource" id="Resource_data"]
 script = ExtResource("2_ljj52")
 module_name = "Swoosh Left Arm"
 slot = 1
 description = "Melee arm using the current swoosh attack."
-item_texture = ExtResource("2_mwv4w")
+item_texture = SubResource("CompressedTexture2D_cb631")
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ljj52"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_mwv4w"]
+atlas = ExtResource("3_cb631")
 region = Rect2(0, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_7mlye"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wtrx"]
+atlas = ExtResource("3_cb631")
 region = Rect2(64, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_vdjc1"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_svkdi"]
+atlas = ExtResource("3_cb631")
 region = Rect2(128, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pxhtj"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_h2rk6"]
+atlas = ExtResource("3_cb631")
 region = Rect2(192, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f7isg"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_hfx6q"]
+atlas = ExtResource("3_cb631")
 region = Rect2(256, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1s21w"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_a6ywu"]
+atlas = ExtResource("3_cb631")
 region = Rect2(320, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_kg2wy"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_tndh6"]
+atlas = ExtResource("3_cb631")
 region = Rect2(0, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0h28h"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_vhxiw"]
+atlas = ExtResource("3_cb631")
 region = Rect2(64, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_cqj0u"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_vccur"]
+atlas = ExtResource("3_cb631")
 region = Rect2(128, 64, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ryjk6"]
-atlas = ExtResource("3_ljj52")
+[sub_resource type="AtlasTexture" id="AtlasTexture_lc4q1"]
+atlas = ExtResource("3_cb631")
 region = Rect2(192, 64, 64, 64)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7mlye"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ljj52")
+"texture": SubResource("AtlasTexture_mwv4w")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_7mlye")
+"texture": SubResource("AtlasTexture_4wtrx")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_vdjc1")
+"texture": SubResource("AtlasTexture_svkdi")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_pxhtj")
+"texture": SubResource("AtlasTexture_h2rk6")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f7isg")
+"texture": SubResource("AtlasTexture_hfx6q")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1s21w")
+"texture": SubResource("AtlasTexture_a6ywu")
 }],
 "loop": true,
 "name": &"walk_left",
@@ -79,16 +81,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_kg2wy")
+"texture": SubResource("AtlasTexture_tndh6")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_0h28h")
+"texture": SubResource("AtlasTexture_vhxiw")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_cqj0u")
+"texture": SubResource("AtlasTexture_vccur")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ryjk6")
+"texture": SubResource("AtlasTexture_lc4q1")
 }],
 "loop": true,
 "name": &"walk_right",
@@ -101,4 +103,4 @@ module_data = SubResource("Resource_data")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=283920834]
 sprite_frames = SubResource("SpriteFrames_7mlye")
-animation = &"walk_left"
+animation = &"walk_right"

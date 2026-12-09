@@ -5,7 +5,7 @@ const DEFAULT_HEALTH = 10.0
 
 const HEALTH_BAR_SCENE = preload("res://Scenes/HUD/EnemyHealthBar.tscn")
 
-var _health: int = DEFAULT_HEALTH
+var _health: float = DEFAULT_HEALTH
 var _animated_sprite: AnimatedSprite2D
 var _original_color: Color
 var _blink_tween: Tween
@@ -66,12 +66,12 @@ func take_damage(damage: int, attacker_position: Vector2 = Vector2.ZERO, knockba
 	if _animated_sprite:
 		_animate_blink()
 	
-	_on_damage(damage, attacker_position, knockback_force)
+	_on_damage(attacker_position, knockback_force)
 
 
 ## Override this function to add instructions to when the enemy take damage.
 ## It is useful for knockback handling.
-func _on_damage(damage: int, attacker_position: Vector2, knockback_force: float) -> void:
+func _on_damage(_attacker_position: Vector2, _knockback_force: float) -> void:
 	return
 
 

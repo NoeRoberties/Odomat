@@ -43,8 +43,6 @@ func _ready() -> void:
 
 	# Fermeture du diagramme principal
 	_menu_header.close_pressed.connect(_close)
-	# Fermeture du popup (signal émis par module_selection_popup.gd)
-	_popup.popup_closed.connect(_close_popup)
 
 	# Signaux du singleton
 	ModulesInventory.module_equipped.connect(_on_module_equipped)

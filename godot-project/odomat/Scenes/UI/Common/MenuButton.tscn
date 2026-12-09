@@ -1,19 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bbhd11ds5jwwf"]
 
-[ext_resource type="Script" path="res://Scripts/UI/Common/menu_button.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dmdvj53x6p67o" path="res://Scripts/UI/Common/menu_button.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://c4u13bcvldcjo" path="res://Assets/Fonts/VCR_OSD_MONO_1.001.ttf" id="2_font"]
-[ext_resource type="Texture2D" uid="uid://ddeuc7o5jl4n8" path="res://Assets/UI/button_neon.png" id="3_sprite"]
 
-[node name="MenuButton" type="TextureButton"]
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_2guwi"]
+load_path = "res://.godot/imported/button_neon.png-9601298029f2a4b2eb38c32c972e6f57.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_6ri0i"]
+load_path = "res://.godot/imported/button_neon.png-9601298029f2a4b2eb38c32c972e6f57.ctex"
+
+[node name="MenuButton" type="TextureButton" unique_id=1883618077]
 custom_minimum_size = Vector2(250, 110)
-layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("1_script")
-button_text = "Button"
-font_size = 22
-button_sprite = ExtResource("3_sprite")
+button_sprite = SubResource("CompressedTexture2D_2guwi")
 
-[node name="MenuButtonSprite" type="TextureRect" parent="."]
+[node name="MenuButtonSprite" type="TextureRect" parent="." unique_id=926107162]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -22,11 +24,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("3_sprite")
+texture = SubResource("CompressedTexture2D_6ri0i")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="MenuButtonLabel" type="Label" parent="."]
+[node name="MenuButtonLabel" type="Label" parent="." unique_id=1590193068]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -34,7 +35,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 22
 text = "Button"

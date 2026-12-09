@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cp1qgq66wl8xa" path="res://Scripts/Maps/world.gd" id="2_World"]
 [ext_resource type="PackedScene" uid="uid://dpt76ag0jeexs" path="res://Scenes/Enemies/Beetle/Beetle.tscn" id="3_7g83o"]
 [ext_resource type="PackedScene" uid="uid://cuyrth054w2hu" path="res://Scenes/Enemies/Scorpio/Scorpio.tscn" id="4_87k0f"]
+[ext_resource type="PackedScene" uid="uid://bo26nh3e2i3b7" path="res://Scenes/Enemies/Worm/Worm.tscn" id="5_81t7q"]
 
 [node name="World" type="Node2D" unique_id=420205900]
 y_sort_enabled = true
@@ -16,3 +17,5 @@ position = Vector2(1825, 375)
 
 [node name="Beetle" parent="." unique_id=1381557161 instance=ExtResource("3_7g83o")]
 position = Vector2(2099, 388)
+
+[node name="Worm" parent="." unique_id=777213769 instance=ExtResource("5_81t7q")]

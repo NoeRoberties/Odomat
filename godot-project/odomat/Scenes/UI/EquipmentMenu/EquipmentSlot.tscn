@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://b8vtupf7mmlqn"]
 
 [ext_resource type="Script" uid="uid://becd5aso3ydbb" path="res://Scripts/UI/EquipmentMenu/equipment_slot.gd" id="1_1tl5q"]
-[ext_resource type="Texture2D" uid="uid://x335dkkyng8m" path="res://Assets/UI/Equipment_Menu_assets/glowing_equipment_slot.png" id="2_huged"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/VCR_OSD_MONO_1.001.ttf" id="3_font"]
+[ext_resource type="FontFile" uid="uid://c4u13bcvldcjo" path="res://Assets/Fonts/VCR_OSD_MONO_1.001.ttf" id="3_font"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_huged"]
+load_path = "res://.godot/imported/glowing_equipment_slot.png-8d140761e8aa6787318299405f685f64.ctex"
 
 [node name="EquipmentSlot" type="Control" unique_id=674606895]
 layout_mode = 3
@@ -22,7 +24,7 @@ offset_bottom = 14.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_huged")
+texture = SubResource("CompressedTexture2D_huged")
 expand_mode = 1
 
 [node name="SlotButton" type="Button" parent="." unique_id=1022868581]

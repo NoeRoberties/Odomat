@@ -115,6 +115,7 @@ func _apply_resolution(resolution: Vector2i) -> void:
 	window.size = resolution
 	var screen := DisplayServer.window_get_current_screen(window_id)
 	var usable_rect: Rect2i = DisplayServer.screen_get_usable_rect(screen)
+	@warning_ignore("integer_division") # Godot raise a warning for the following line, however we can't really do different
 	window.position = usable_rect.position + (usable_rect.size - resolution) / 2
 
 	ProjectSettings.set_setting("display/window/size/viewport_width", resolution.x)

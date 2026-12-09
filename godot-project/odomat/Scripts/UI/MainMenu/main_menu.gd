@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const GAMEPLAY_SCENE_PATH := "res://Scenes/Maps/OldManLab.tscn"
+const GAMEPLAY_SCENE_PATH := "res://Scenes/Maps/EuclydeHouse.tscn"
 const SUPPORTED_RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1280, 720),
 	Vector2i(1366, 768),
@@ -9,7 +9,7 @@ const SUPPORTED_RESOLUTIONS: Array[Vector2i] = [
 ]
 const BG_FRAME_COUNT: int = 57
 const BG_FRAME_RATE: float = 10.0 # 10 frames per second
-const BG_FRAME_PATH_TEMPLATE: String = "res://Assets/UI/Main_Menu_Anim/bg_main_menu_%04d.png"
+const BG_FRAME_PATH_TEMPLATE: String = "res://Assets/UI/MainMenuAnimation/bg_main_menu_%04d.png"
 
 @onready var _texture_rect: TextureRect = $TextureRect
 @onready var _odomat_logo: TextureRect = %OdomatLogo
@@ -23,8 +23,6 @@ const BG_FRAME_PATH_TEMPLATE: String = "res://Assets/UI/Main_Menu_Anim/bg_main_m
 @onready var _volume_value_label: Label = %VolumeValueLabel
 @onready var _main_vbox: VBoxContainer = %MainVBoxContainer
 @onready var _settings_vbox: VBoxContainer = %SettingVBoxContainer
-@onready var _resolution_label: Label = %ResolutionLabel
-@onready var _volume_label: Label = %VolumeLabel
 @onready var _resolution_row: HBoxContainer = %ResolutionRow
 @onready var _volume_row: HBoxContainer = %VolumeRow
 
@@ -143,6 +141,7 @@ func _apply_resolution(resolution: Vector2i) -> void:
 
 	var screen := DisplayServer.window_get_current_screen(window_id)
 	var usable_rect: Rect2i = DisplayServer.screen_get_usable_rect(screen)
+	@warning_ignore("integer_division") # Godot raise a warning for the following line, however we can't really do different
 	window.position = usable_rect.position + (usable_rect.size - resolution) / 2
 
 	ProjectSettings.set_setting("display/window/size/viewport_width", resolution.x)

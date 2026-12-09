@@ -21,11 +21,6 @@ func _attach_prop_shadows() -> void:
 			DropShadow.attach(node, cfg["offset"], cfg["radii"], cfg["alpha"], cfg["rot"])
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
-
 func _on_exit_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
-		get_tree().change_scene_to_file(EXIT_SCENE)
+		get_tree().change_scene_to_file.call_deferred(EXIT_SCENE)

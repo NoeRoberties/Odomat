@@ -1,32 +1,32 @@
 [gd_scene format=3 uid="uid://b3tcudu1hlaq2"]
 
 [ext_resource type="Script" uid="uid://cjfc48dhlkvbq" path="res://Scripts/Player/WeaponEfffects/sword_swoosh.gd" id="1_yne5t"]
-[ext_resource type="Texture2D" uid="uid://drnksph8r6rok" path="res://Assets/WeaponsEffect/weapon_effect.png" id="2_xv2bq"]
-[ext_resource type="Texture2D" path="res://Assets/WeaponsEffect/weapon_effect_2.png" id="3_hit2"]
-[ext_resource type="Texture2D" path="res://Assets/WeaponsEffect/weapon_effect_3.png" id="4_hit3"]
-[ext_resource type="Texture2D" path="res://Assets/WeaponsEffect/weapon_effect_4.png" id="5_hit4"]
+[ext_resource type="Texture2D" uid="uid://gswbbdj8x45n" path="res://Assets/Player/RightArm/RightArmEnergeticSword/Swooshs/swoosh_1.png" id="2_5a37k"]
+[ext_resource type="Texture2D" uid="uid://ddjwbltnmnmh7" path="res://Assets/Player/RightArm/RightArmEnergeticSword/Swooshs/swoosh_2.png" id="3_xvhwq"]
+[ext_resource type="Texture2D" uid="uid://dsn8opvrs5nuf" path="res://Assets/Player/RightArm/RightArmEnergeticSword/Swooshs/swoosh_3.png" id="4_uee5c"]
+[ext_resource type="Texture2D" uid="uid://c4feo6n06wpbo" path="res://Assets/Player/RightArm/RightArmEnergeticSword/Swooshs/swoosh_4.png" id="6_5non4"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_h6g2r"]
-atlas = ExtResource("2_xv2bq")
+[sub_resource type="AtlasTexture" id="AtlasTexture_qda2a"]
+atlas = ExtResource("2_5a37k")
 region = Rect2(0, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_hit2"]
-atlas = ExtResource("3_hit2")
-region = Rect2(0, 0, 120, 104)
+[sub_resource type="AtlasTexture" id="AtlasTexture_vrn7d"]
+atlas = ExtResource("3_xvhwq")
+region = Rect2(0, 0, 128, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_hit3"]
-atlas = ExtResource("4_hit3")
-region = Rect2(0, 0, 112, 122)
+[sub_resource type="AtlasTexture" id="AtlasTexture_hrffb"]
+atlas = ExtResource("4_uee5c")
+region = Rect2(0, 0, 128, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_hit4"]
-atlas = ExtResource("5_hit4")
-region = Rect2(0, 0, 118, 90)
+[sub_resource type="AtlasTexture" id="AtlasTexture_pwr1o"]
+atlas = ExtResource("6_5non4")
+region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_216w7"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_h6g2r")
+"texture": SubResource("AtlasTexture_qda2a")
 }],
 "loop": true,
 "name": &"hit_1",
@@ -34,7 +34,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hit2")
+"texture": SubResource("AtlasTexture_vrn7d")
 }],
 "loop": true,
 "name": &"hit_2",
@@ -42,7 +42,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hit3")
+"texture": SubResource("AtlasTexture_hrffb")
 }],
 "loop": true,
 "name": &"hit_3",
@@ -50,24 +50,12 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hit4")
+"texture": SubResource("AtlasTexture_pwr1o")
 }],
 "loop": true,
 "name": &"hit_4",
 "speed": 5.0
 }]
-
-[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_fekej"]
-points = PackedVector2Array(-5, 10, -7.0186806, -1.9933212, 1, -29.5, -14.57726, -17.441563, -19.436348, -0.99666065, -13.497462, 14.949909, -2.5, 25.5, 14.57726, 29.40149)
-
-[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_hit2"]
-points = PackedVector2Array(-52, 28, -50, 3, -25, -22, 10, -32, 52, -12, 35, 0, -20, 25)
-
-[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_hit3"]
-points = PackedVector2Array(-36, 37, -52, -12, -31, -33, 9, -37, 51, -3)
-
-[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_hit4"]
-points = PackedVector2Array(-57, 15, -44, -35, 1, -42, 41, -20, 57, 20, 1, 42, -44, 40)
 
 [node name="SwordSwoosh" type="Node2D" unique_id=503916560]
 scale = Vector2(2, 2)
@@ -75,25 +63,20 @@ script = ExtResource("1_yne5t")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1042760619]
 sprite_frames = SubResource("SpriteFrames_216w7")
-animation = &"hit_1"
+animation = &"hit_4"
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1631335892]
 
-[node name="Hit1Shape" type="CollisionShape2D" parent="Area2D" unique_id=854892385]
-position = Vector2(-2.5, -1)
-scale = Vector2(0.9260999, 1.0033505)
-shape = SubResource("ConvexPolygonShape2D_fekej")
+[node name="Hit1Shape" type="CollisionPolygon2D" parent="Area2D" unique_id=930941081]
+polygon = PackedVector2Array(-1, -30.5, -16, -19, -21, -2, -15, 15.5, -5.5, 25, 11, 29, -7, 8, -9, -3)
 
-[node name="Hit2Shape" type="CollisionShape2D" parent="Area2D" unique_id=854892386]
-shape = SubResource("ConvexPolygonShape2D_hit2")
-disabled = true
+[node name="Hit2Shape" type="CollisionPolygon2D" parent="Area2D" unique_id=1503204655]
+polygon = PackedVector2Array(-32, 20, -46, 12.5, -49.5, 6.5, -48.5, -6.5, -25.5, -23.5, -1, -31, 29, -29.5, 48, -18.5, -25, -13, -44, 2)
 
-[node name="Hit3Shape" type="CollisionShape2D" parent="Area2D" unique_id=854892387]
-shape = SubResource("ConvexPolygonShape2D_hit3")
-disabled = true
+[node name="Hit3Shape" type="CollisionPolygon2D" parent="Area2D" unique_id=2066864348]
+polygon = PackedVector2Array(-20.5, 19.5, -47, 4, -53.5, -8, -49, -19.5, -26.5, -30, 14, -29.5, 41, -18.5, 11, -26, -6, -27.5, -26.5, -21, -37, -12.5, -39, -5.5, -31, 10.5)
 
-[node name="Hit4Shape" type="CollisionShape2D" parent="Area2D" unique_id=854892388]
-shape = SubResource("ConvexPolygonShape2D_hit4")
-disabled = true
+[node name="Hit4Shape" type="CollisionPolygon2D" parent="Area2D" unique_id=1687590851]
+polygon = PackedVector2Array(-31, 15, -47.5, 12, -54, 2, -42.5, -9, -38, -41.5, -19, -54, 10, -49.5, 50, -9.5, 49, -1.5, 15.5, -37.5, -10, -36.5, -21.5, -21, -22, -11.5, -1.5, -1.5, -4.5, 11)
 
 [connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

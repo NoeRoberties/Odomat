@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://dv1xly4yw068s" path="res://Scripts/UI/EquipmentMenu/equipment_menu.gd" id="1_ujf5b"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/EquipmentMenu/MenuHeader.tscn" id="2_h5u56"]
-[ext_resource type="Texture2D" uid="uid://bjbsjw43wc5b8" path="res://Assets/UI/Equipment_Menu_assets/inventory_background.png" id="2_ujf5b"]
 [ext_resource type="PackedScene" uid="uid://b8vtupf7mmlqn" path="res://Scenes/UI/EquipmentMenu/EquipmentSlot.tscn" id="4_slot"]
 [ext_resource type="PackedScene" uid="uid://dgrsaebgjx6wy" path="res://Scenes/UI/EquipmentMenu/ModuleSelectionPopup.tscn" id="5_jaose"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_r2irr"]
+load_path = "res://.godot/imported/inventory_background.png-b8669394420e99f981cd42c96d6a1ae2.ctex"
 
 [node name="EquipmentMenu" type="CanvasLayer" unique_id=604316393]
 process_mode = 3
@@ -29,7 +31,7 @@ grow_vertical = 2
 [node name="MainPanel" type="TextureRect" parent="Center" unique_id=494028858]
 custom_minimum_size = Vector2(480, 410)
 layout_mode = 2
-texture = ExtResource("2_ujf5b")
+texture = SubResource("CompressedTexture2D_r2irr")
 
 [node name="Margin" type="MarginContainer" parent="Center/MainPanel" unique_id=42549262]
 layout_mode = 0
