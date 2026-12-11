@@ -66,4 +66,5 @@ void fragment() {
 	col = mix(col, rock, cliff);
 
 	ALBEDO = col;
+	ROUGHNESS = 0.08;
 }

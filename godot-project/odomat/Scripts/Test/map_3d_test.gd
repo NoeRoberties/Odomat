@@ -72,6 +72,7 @@ var fade := 0.0
 var lab_shell: Node3D
 var lab_shell_mats: Array[StandardMaterial3D] = []
 var lab_shell_outlines: Array[Material] = []
+var _map_outline_pairs: Array[Array] = []
 var lab_shell_alpha := 1.0
 var _lab_shell_applied := -1.0
 var enemies := {}  # kind -> Array of enemy nodes
@@ -106,7 +107,7 @@ const TOUR := [  # Godot coordinates (Blender x, z, -y)
 # =====================================================================  build
 func _build_arena() -> void:
 	var sun := _build_lighting()
-	sun.directional_shadow_max_distance = 40.0
+	sun.directional_shadow_max_distance = 75.0 if _is_2d() else 40.0
 	map = MAP.instantiate()
 	add_child(map)
 	_setup_materials()
@@ -142,7 +143,7 @@ func _convert_material(src: BaseMaterial3D, key: String) -> Material:
 	var mat := src.duplicate() as BaseMaterial3D
 	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	mat.roughness = 1.0
+	mat.roughness = 0.08
 	mat.metallic = 0.0
 	if TILED_TINT.has(key) and mat.albedo_texture:
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
@@ -169,7 +170,8 @@ func _convert_material(src: BaseMaterial3D, key: String) -> Material:
 	outline.cull_mode = BaseMaterial3D.CULL_FRONT
 	outline.grow = true
 	outline.grow_amount = 0.02
-	mat.next_pass = outline
+	mat.next_pass = null if _is_2d() else outline
+	_map_outline_pairs.append([mat, outline])
 	return mat
 
 
@@ -360,14 +362,14 @@ func _shell_mat(color: Color) -> StandardMaterial3D:
 	m.albedo_color = color
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	m.roughness = 1.0
+	m.roughness = 0.08
 	var outline := StandardMaterial3D.new()  # same ink outline as the map props
 	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	outline.albedo_color = Color(0.02, 0.0, 0.04)
 	outline.cull_mode = BaseMaterial3D.CULL_FRONT
 	outline.grow = true
 	outline.grow_amount = 0.02
-	m.next_pass = outline
+	m.next_pass = null if _is_2d() else outline
 	lab_shell_mats.append(m)
 	lab_shell_outlines.append(outline)
 	return m
@@ -397,7 +399,7 @@ func _update_lab_shell(delta: float) -> void:
 		m.albedo_color.a = lab_shell_alpha
 		# Opaque when solid (correct sorting + outline), alpha blended only while fading.
 		m.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if opaque else BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.next_pass = lab_shell_outlines[i] if opaque else null
+		m.next_pass = lab_shell_outlines[i] if (opaque and not _is_2d()) else null
 	for n in lab_shell.get_children():
 		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if opaque \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -491,6 +493,9 @@ func _spawn_dummies() -> void:
 		e.name = entry[0].capitalize() + str(enemies.get(entry[0], []).size())
 		add_child(e)
 		e.setup(self, p)
+		e.set_animation_fps(anim_fps)
+		if display_2d != null:
+			display_2d.register_enemy_bar(e)
 		enemies[entry[0]] = enemies.get(entry[0], []) + [e]
 		e.respawns = false  # clear the map once: killing every mob summons the boss
 		if entry[0] == "boss":
@@ -557,13 +562,32 @@ func _update_dummies(delta: float) -> void:
 			d.node.position.y = hit.position.y
 
 
+func on_display_mode_changed(is_2d: bool) -> void:
+	super(is_2d)
+	for pair in _map_outline_pairs:
+		(pair[0] as BaseMaterial3D).next_pass = null if is_2d else pair[1]
+	_lab_shell_applied = -1.0  # force refresh of lab_shell outline state
+	for kind in enemies:
+		for e in enemies[kind]:
+			if is_instance_valid(e) and e.has_method("set_hull_outlines"):
+				e.set_hull_outlines(not is_2d)
+
+
+func set_animation_fps(fps: int) -> void:
+	super(fps)
+	for kind in enemies:
+		for e in enemies[kind]:
+			if is_instance_valid(e) and e.has_method("set_animation_fps"):
+				e.set_animation_fps(fps)
+
+
 # =====================================================================  player health
 func _build_camera_and_hud() -> void:
 	super()
 	var layer := cannon_bar.get_parent()
 	# the thermometer HUD of the 2D game (Scenes/HUD/PlayerTemperature.tscn)
 	player_hud = PLAYER_HUD.instantiate()
-	add_child(player_hud)
+	_hud_parent().add_child(player_hud)
 	player_hud.call_deferred("_on_health_changed", player_hp, PLAYER_MAX_HP)
 	hurt_vignette = ColorRect.new()
 	hurt_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -582,6 +606,8 @@ func _build_camera_and_hud() -> void:
 	boss_label.add_theme_font_size_override("font_size", 22)
 	boss_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	boss_label.add_theme_constant_override("outline_size", 8)
+	if display_2d != null:
+		display_2d.style_hud_label(boss_label)
 	boss_panel.add_child(boss_label)
 	boss_bar = ProgressBar.new()
 	boss_bar.show_percentage = false
@@ -620,6 +646,8 @@ func boss_defeated(pos: Vector3) -> void:
 	l.add_theme_color_override("font_color", Color(0.3, 0.95, 1.0))
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 14)
+	if display_2d != null:
+		display_2d.style_hud_label(l)
 	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	cannon_bar.get_parent().add_child(l)
@@ -865,6 +893,8 @@ func _build_mobs_label() -> void:
 	mobs_label.add_theme_font_size_override("font_size", 26)
 	mobs_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	mobs_label.add_theme_constant_override("outline_size", 8)
+	if display_2d != null:
+		display_2d.style_hud_label(mobs_label)
 	cannon_bar.get_parent().add_child(mobs_label)
 
 
@@ -1230,6 +1260,8 @@ func _title_card(title: String, subtitle: String, color: Color, hold: float, siz
 		l.add_theme_color_override("font_color", color if i == 0 else Color(0.95, 0.95, 0.95))
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 16 if i == 0 else 8)
+		if display_2d != null:
+			display_2d.style_hud_label(l)
 		box.add_child(l)
 	cannon_bar.get_parent().add_child(box)
 	box.modulate.a = 0.0
@@ -1308,6 +1340,9 @@ func _reveal_chest() -> void:
 
 
 func _floating_text(text: String, at: Vector3, color: Color) -> void:
+	if _is_2d():
+		display_2d.spawn_floating_text(at, text, color, 1.2, 1.7, 26)
+		return
 	var l := Label3D.new()
 	l.text = text
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1333,6 +1368,9 @@ func _open_chest() -> void:
 	_burst(p, Color(1.0, 0.85, 0.3), 24, 6.0)
 	_burst(p, Color(0.4, 0.9, 1.0), 18, 5.0)
 	shake = maxf(shake, 0.3)
+	if _is_2d():
+		display_2d.spawn_floating_text(p + Vector3(0, 1.0, 0), "Module trouvé !", Color(1.0, 0.9, 0.4), 1.2, 1.5, 26)
+		return
 	var l := Label3D.new()
 	l.text = "Module trouvé !"
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1361,7 +1399,7 @@ func _process(delta: float) -> void:
 		var t := Time.get_ticks_msec() / 1000.0
 		furnace_light.light_energy = 2.6 + 0.5 * sin(t * 13.0) + 0.3 * sin(t * 7.3)
 	if chest_hint:
-		chest_hint.visible = _near_chest()
+		chest_hint.visible = (not _is_2d()) and _near_chest()
 	_update_lab_shell(delta)
 	if fade_quad:
 		fade = move_toward(fade, 1.0 if _inside_lab() and not cam_focus_on else 0.0, delta * 3.0)
@@ -1403,7 +1441,7 @@ func _run_enemy_test(delta: float) -> void:
 		var st: Array = ETEST[etest_step]
 		var e = enemies[st[0]][0]
 		_teleport(e.home + st[1] + Vector3(0, 3, 0))
-		cam.position = model.position + cam_offset
+		_snap_camera(model.position)
 		_set_player_hp(PLAYER_MAX_HP)
 		if st[0] == "worm":
 			e.state_t = 0.0
@@ -1433,7 +1471,7 @@ func _run_enemy_test(delta: float) -> void:
 		set_meta("saving", true)
 		await RenderingServer.frame_post_draw
 		var n := etest_step * 10 + si
-		get_viewport().get_texture().get_image().save_png(OS.get_user_data_dir() + "/enemy_%d.png" % n)
+		_capture_image().save_png(_shot_dir() + "/enemy_%d.png" % n)
 		print("[etest] %s shot %d t=%.2f state=%d hp=%d player_hp=%d" % [st[0], n, etest_t, e.state, e.hp, player_hp])
 		set_meta("shot_i", si + 1)
 		remove_meta("saving")
@@ -1441,13 +1479,29 @@ func _run_enemy_test(delta: float) -> void:
 
 func _update_camera(delta: float) -> void:
 	if overview:
-		cam.position = Vector3(0, 70, 52)
-		cam.look_at(Vector3(0, 0, -3))
+		if _is_2d():
+			display_2d.apply_camera_2d(cam, Vector3(0.0, 0.0, -2.0), 7.2, 0.0)
+		else:
+			if display_2d != null:
+				display_2d.reset_sprite_for_3d()
+			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+			cam.fov = 50.0
+			cam.position = Vector3(0, 70, 52)
+			cam.look_at(Vector3(0, 0, -3))
 		return
 	if cam_focus_on:
-		var off := cam_offset * cam_focus_zoom
-		cam.position = cam.position.lerp(cam_focus + off, 1.0 - exp(-3.0 * delta))
-		cam.look_at(cam.position - off + Vector3(0, 0.8, 0))
+		cam_focus_cur = cam_focus_cur.lerp(cam_focus, 1.0 - exp(-3.0 * delta))
+		cam_zoom_cur = lerpf(cam_zoom_cur, cam_focus_zoom, 1.0 - exp(-3.5 * delta))
+		if _is_2d():
+			display_2d.apply_camera_2d(cam, cam_focus_cur, cam_zoom_cur, shake)
+		else:
+			if display_2d != null:
+				display_2d.reset_sprite_for_3d()
+			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+			cam.fov = 50.0
+			var off := cam_offset * cam_focus_zoom
+			cam.position = cam_focus_cur + off
+			cam.look_at(cam_focus_cur + Vector3(0, 0.8, 0))
 		return
 	super(delta)
 
@@ -1457,6 +1511,7 @@ func _run_tour(delta: float) -> void:
 		tour = true
 		tour_t = -0.5
 		_teleport(TOUR[0])
+		_snap_camera(model.position)
 	tour_t += delta
 	if tour_i == 3 and tour_t > 1.0 and _near_chest():
 		_open_chest()
@@ -1464,13 +1519,13 @@ func _run_tour(delta: float) -> void:
 		return
 	set_meta("saving", true)
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(OS.get_user_data_dir() + "/tour_%d.png" % tour_i)
+	_capture_image().save_png(_shot_dir() + "/tour_%d.png" % tour_i)
 	remove_meta("saving")
 	tour_i += 1
 	tour_t = 0.0
 	if tour_i < TOUR.size():
 		_teleport(TOUR[tour_i])
-		cam.position = model.position + cam_offset
+		_snap_camera(model.position)
 	elif tour_i == TOUR.size():
 		overview = true
 	else:

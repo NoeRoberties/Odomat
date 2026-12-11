@@ -10,6 +10,7 @@ extends Node3D
 
 const MODEL := preload("res://Assets/Player/3D/player.glb")
 const SLASH_3D := preload("res://Scripts/Test/slash_3d.gd")
+const CONTACT_SHADOW_SHADER := preload("res://Assets/Shaders/contact_shadow_2d.gdshader")
 
 # --- feel
 const MOVE_SPEED := 6.5
@@ -76,6 +77,15 @@ var right_sword := true
 
 var shake := 0.0
 var cam_offset := Vector3(0, 9.0, 7.5)
+var cam_focus_cur := Vector3.ZERO
+var cam_zoom_cur := 1.0
+var display_2d = null  # Map2DDisplay host when running in 2D visual mode
+var sun_light: DirectionalLight3D
+var world_env: Environment
+var contact_shadow: MeshInstance3D
+var _player_outline_pairs: Array[Array] = []
+var anim_fps := 0
+var _anim_accum := 0.0
 var dummies: Array[Dictionary] = []
 var bullets: Array[Dictionary] = []
 var combo_label: Label
@@ -118,12 +128,14 @@ func _ready() -> void:
 		if anim.has_animation(_a(n)):
 			anim.get_animation(_a(n)).loop_mode = Animation.LOOP_LINEAR
 	_toonify()
+	_build_contact_shadow()
 	_build_anim_tree()
 	_build_ghost_pool()
 	_build_charge_orb()
 	_apply_modules()
 	_place_player()
-	cam.position = model.position + cam_offset
+	_snap_camera(model.position)
+	on_display_mode_changed(_is_2d())
 	autoplay = "--autoplay" in OS.get_cmdline_user_args()
 	_spawn_dummies()
 
@@ -158,6 +170,78 @@ func _bullet_blocked(_from: Vector3, _to: Vector3) -> bool:
 	return false
 
 
+func _is_2d() -> bool:
+	return display_2d != null and display_2d.is_2d_mode()
+
+
+func _hud_parent() -> Node:
+	return display_2d.hud_host if display_2d != null and display_2d.hud_host != null else self
+
+
+func _capture_image() -> Image:
+	if display_2d != null:
+		return get_tree().root.get_texture().get_image()
+	return get_viewport().get_texture().get_image()
+
+
+func _shot_dir() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shot-dir="):
+			var d := arg.trim_prefix("--shot-dir=")
+			DirAccess.make_dir_recursive_absolute(d)
+			return d
+	return OS.get_user_data_dir()
+
+
+func on_display_mode_changed(is_2d: bool) -> void:
+	for pair in _player_outline_pairs:
+		(pair[0] as BaseMaterial3D).next_pass = null if is_2d else pair[1]
+	if sun_light:
+		if is_2d:
+			sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			sun_light.directional_shadow_max_distance = 75.0
+		else:
+			sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			sun_light.directional_shadow_max_distance = 40.0
+	if world_env:
+		world_env.glow_intensity = 0.55 if is_2d else 0.8
+		world_env.glow_bloom = 0.08 if is_2d else 0.15
+
+
+func set_animation_fps(fps: int) -> void:
+	anim_fps = maxi(fps, 0)
+	_anim_accum = 0.0
+	var mode := AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if anim_fps > 0 \
+			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if tree:
+		tree.callback_mode_process = mode
+	if anim:
+		anim.callback_mode_process = mode
+
+
+func _snap_anim_pose() -> void:
+	if anim_fps <= 0:
+		return
+	if tree and tree.active:
+		tree.advance(0.001)
+	elif anim:
+		anim.advance(0.001)
+
+
+func _snap_camera(focus_pos: Vector3) -> void:
+	cam_focus_cur = focus_pos
+	cam_zoom_cur = 1.0
+	if _is_2d():
+		display_2d.apply_camera_2d(cam, cam_focus_cur, 1.0, 0.0)
+	elif cam:
+		if display_2d != null:
+			display_2d.reset_sprite_for_3d()
+		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+		cam.fov = 50.0
+		cam.position = focus_pos + cam_offset
+		cam.look_at(focus_pos + Vector3(0, 0.8, 0))
+
+
 # =====================================================================  stage
 func _build_stage() -> void:
 	_build_arena()
@@ -169,21 +253,24 @@ func _build_lighting() -> DirectionalLight3D:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.07, 0.05, 0.1)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.6, 0.55, 0.75)
-	env.ambient_light_energy = 0.7
+	env.ambient_light_color = Color(0.62, 0.56, 0.78)
+	env.ambient_light_energy = 0.72
 	env.glow_enabled = true
-	env.glow_intensity = 0.8
+	env.glow_intensity = 0.55 if _is_2d() else 0.8
 	env.glow_hdr_threshold = 1.3
-	env.glow_bloom = 0.15
+	env.glow_bloom = 0.08 if _is_2d() else 0.15
+	world_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 
 	var sun := DirectionalLight3D.new()
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 30.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if _is_2d() \
+			else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 75.0 if _is_2d() else 30.0
 	sun.rotation_degrees = Vector3(-60, -35, 0)
+	sun_light = sun
 	add_child(sun)
 	return sun
 
@@ -223,13 +310,15 @@ func _build_camera_and_hud() -> void:
 	add_child(cam)
 
 	var layer := CanvasLayer.new()
-	add_child(layer)
+	_hud_parent().add_child(layer)
 	combo_label = Label.new()
 	combo_label.position = Vector2(16, 110)
 	combo_label.add_theme_font_size_override("font_size", 40)
 	combo_label.add_theme_color_override("font_color", MAGENTA)
 	combo_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	combo_label.add_theme_constant_override("outline_size", 10)
+	if display_2d != null:
+		display_2d.style_hud_label(combo_label)
 	layer.add_child(combo_label)
 
 	# cannon gauge (bottom centre): charge while holding, refill during the cooldown
@@ -261,10 +350,13 @@ func _build_camera_and_hud() -> void:
 	cannon_label.offset_bottom = -50
 	cannon_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	cannon_label.add_theme_constant_override("outline_size", 6)
+	if display_2d != null:
+		display_2d.style_hud_label(cannon_label)
 	layer.add_child(cannon_label)
 
 
 func _toonify() -> void:
+	var use_2d := _is_2d()
 	for mi in meshes:
 		for i in mi.mesh.get_surface_count():
 			var src := mi.get_active_material(i)
@@ -272,15 +364,31 @@ func _toonify() -> void:
 				continue
 			var mat := src.duplicate() as StandardMaterial3D
 			mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-			mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
+			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			mat.roughness = 0.08
 			var outline := StandardMaterial3D.new()
 			outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			outline.albedo_color = Color(0.02, 0.0, 0.04)
 			outline.cull_mode = BaseMaterial3D.CULL_FRONT
 			outline.grow = true
 			outline.grow_amount = 0.012
-			mat.next_pass = outline
+			mat.next_pass = null if use_2d else outline
+			_player_outline_pairs.append([mat, outline])
 			mi.set_surface_override_material(i, mat)
+
+
+func _build_contact_shadow() -> void:
+	contact_shadow = MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.05, 0.92)
+	contact_shadow.mesh = qm
+	var sm := ShaderMaterial.new()
+	sm.shader = CONTACT_SHADOW_SHADER
+	contact_shadow.material_override = sm
+	contact_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact_shadow.rotation.x = -PI * 0.5
+	contact_shadow.position.y = 0.055
+	model.add_child(contact_shadow)
 
 
 # =====================================================================  animation tree
@@ -350,11 +458,13 @@ func _fire_upper(anim_name: StringName) -> void:
 	upper_anim.animation = anim_name
 	tree.set("parameters/upper_speed/scale", 1.0)
 	tree.set("parameters/upper/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_snap_anim_pose()
 
 
 func _fire_full(anim_name: StringName) -> void:
 	full_anim.animation = anim_name
 	tree.set("parameters/full/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_snap_anim_pose()
 
 
 # =====================================================================  input
@@ -422,6 +532,7 @@ func _die() -> void:
 	dead = true
 	tree.active = false
 	anim.play(_a("death"), 0.1)
+	_snap_anim_pose()
 	shake = 0.8
 
 
@@ -467,15 +578,15 @@ func _process(delta: float) -> void:
 	if "--shot" in OS.get_cmdline_user_args() and dash_timer > 0.0 and dash_timer < 0.05 and auto_t > 6.0 and not has_meta("shot"):
 		set_meta("shot", true)
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(OS.get_user_data_dir() + "/dash_shot.png")
+		_capture_image().save_png(_shot_dir() + "/dash_shot.png")
 	if "--spamshot" in OS.get_cmdline_user_args() and auto_t > 11.0 and not has_meta("shot"):
 		set_meta("shot", true)
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(OS.get_user_data_dir() + "/spam_shot.png")
+		_capture_image().save_png(_shot_dir() + "/spam_shot.png")
 	if "--chargeshot" in OS.get_cmdline_user_args() and charging and charge >= 1.0 and auto_t > 5.0 and not has_meta("shot"):
 		set_meta("shot", true)
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(OS.get_user_data_dir() + "/charge_shot.png")
+		_capture_image().save_png(_shot_dir() + "/charge_shot.png")
 	if auto_t > 75.0 or (has_meta("shot") and auto_t > 9.0):
 		get_tree().quit()
 
@@ -490,10 +601,25 @@ func _tick(delta: float) -> void:
 		if queued_attack and attack_timer <= 0.0:
 			queued_attack = false
 			_try_attack()
+	_step_animations(delta)
 	_update_bullets(delta)
 	_update_dummies(delta)
 	_update_camera(delta)
 	_update_hud()
+
+
+func _step_animations(delta: float) -> void:
+	if anim_fps <= 0:
+		return
+	_anim_accum += delta
+	var step_dt := 1.0 / float(anim_fps)
+	if _anim_accum >= step_dt:
+		var adv := floorf(_anim_accum / step_dt) * step_dt
+		_anim_accum -= adv
+		if tree and tree.active:
+			tree.advance(adv)
+		elif anim:
+			anim.advance(adv)
 
 
 func _update_timers(delta: float) -> void:
@@ -617,6 +743,7 @@ func _release_shot() -> void:
 	shot_lock = SHOT_LOCK
 	model.rotation.y = facing
 	tree.set("parameters/upper_speed/scale", 1.0)  # play the recoil
+	_snap_anim_pose()
 	_spawn_bullet(c)
 	if autoplay:
 		print("[shot] t=%.2fs charge=%.2f attack_timer=%.2f small_shots_so_far=%d" % [auto_t, c, attack_timer, tap_count])
@@ -680,9 +807,18 @@ func _update_camera(delta: float) -> void:
 	# Slight lead in the movement direction only: following the mouse made the camera
 	# drift with every cursor move, which is nauseating.
 	var lead := Vector3(velocity.x, 0, velocity.z).limit_length(MOVE_SPEED) * 0.08
-	var target := model.position + lead + cam_offset
-	cam.position = cam.position.lerp(target, 1.0 - exp(-8.0 * delta))
-	cam.look_at(cam.position - cam_offset + Vector3(0, 0.8, 0))
+	var want_focus := model.position + lead
+	cam_focus_cur = cam_focus_cur.lerp(want_focus, 1.0 - exp(-8.0 * delta))
+	cam_zoom_cur = lerpf(cam_zoom_cur, 1.0, 1.0 - exp(-6.0 * delta))
+	if _is_2d():
+		display_2d.apply_camera_2d(cam, cam_focus_cur, cam_zoom_cur, shake)
+		return
+	if display_2d != null:
+		display_2d.reset_sprite_for_3d()
+	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	cam.fov = 50.0
+	cam.position = cam_focus_cur + cam_offset
+	cam.look_at(cam_focus_cur + Vector3(0, 0.8, 0))
 	if shake > 0.0:
 		var s := shake * shake * 0.35
 		cam.position += Vector3(randf_range(-s, s), randf_range(-s, s), randf_range(-s, s))
@@ -694,7 +830,7 @@ func _forward() -> Vector3:
 
 
 func _mouse_ground() -> Vector3:
-	var mp := get_viewport().get_mouse_position()
+	var mp: Vector2 = display_2d.get_subviewport_mouse_pos() if display_2d != null else get_viewport().get_mouse_position()
 	var from := cam.project_ray_origin(mp)
 	var dir := cam.project_ray_normal(mp)
 	if abs(dir.y) < 0.001:
@@ -1074,6 +1210,9 @@ func _damage_number(pos: Vector3, amount: int) -> void:
 	if active_numbers >= MAX_NUMBERS:
 		return
 	active_numbers += 1
+	if _is_2d():
+		display_2d.spawn_damage_number(pos, amount)
+		return
 	var l := Label3D.new()
 	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	l.text = str(amount)

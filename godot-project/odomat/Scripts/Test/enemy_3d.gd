@@ -7,6 +7,7 @@ extends CharacterBody3D
 
 const BAR_OVER := preload("res://Assets/HUD/EnemyHealthBar/EnemyHealthBarOver.png")
 const BAR_PROGRESS := preload("res://Assets/HUD/EnemyHealthBar/EnemyHealthBarProgress.png")
+const CONTACT_SHADOW_SHADER := preload("res://Assets/Shaders/contact_shadow_2d.gdshader")
 const GRAVITY := 30.0
 const BAR_SHADER := """
 shader_type spatial;
@@ -49,6 +50,10 @@ var model: Node3D
 var anim: AnimationPlayer
 var skeleton: Skeleton3D
 var mats: Array[StandardMaterial3D] = []
+var _outline_pairs: Array[Array] = []
+var _contact_shadow: MeshInstance3D
+var _anim_fps := 0
+var _anim_accum := 0.0
 var bar: MeshInstance3D
 var bar_mat: ShaderMaterial
 
@@ -121,6 +126,7 @@ func setup(g, pos: Vector3) -> void:
 		if n in ["idle", "walk", "aim", "alert", "rush", "dizzy", "confused", "telegraph", "charge", "stunned"]:
 			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_toonify()
+	_build_contact_shadow()
 	_build_bar()
 	global_position = pos
 	facing = randf() * TAU
@@ -129,6 +135,7 @@ func setup(g, pos: Vector3) -> void:
 
 
 func _toonify() -> void:
+	var use_2d: bool = game != null and game.has_method("_is_2d") and game._is_2d()
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
@@ -138,7 +145,8 @@ func _toonify() -> void:
 			var mat := src.duplicate() as StandardMaterial3D
 			if not mat.emission_enabled:
 				mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-				mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
+				mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+				mat.roughness = 0.08
 				mat.emission = Color.WHITE
 				mat.emission_energy_multiplier = 0.0
 				mat.emission_enabled = true
@@ -149,8 +157,42 @@ func _toonify() -> void:
 			outline.cull_mode = BaseMaterial3D.CULL_FRONT
 			outline.grow = true
 			outline.grow_amount = 0.014 * _model_scale()
-			mat.next_pass = outline
+			mat.next_pass = null if use_2d else outline
+			_outline_pairs.append([mat, outline])
 			mi.set_surface_override_material(i, mat)
+
+
+func _build_contact_shadow() -> void:
+	_contact_shadow = MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	var r := _body_size().x * 2.25
+	qm.size = Vector2(r, r * 0.88)
+	_contact_shadow.mesh = qm
+	var sm := ShaderMaterial.new()
+	sm.shader = CONTACT_SHADOW_SHADER
+	_contact_shadow.material_override = sm
+	_contact_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_contact_shadow.rotation.x = -PI * 0.5
+	_contact_shadow.position.y = 0.055
+	add_child(_contact_shadow)
+
+
+func set_hull_outlines(enabled: bool) -> void:
+	for pair in _outline_pairs:
+		(pair[0] as BaseMaterial3D).next_pass = pair[1] if enabled else null
+
+
+func set_animation_fps(fps: int) -> void:
+	_anim_fps = maxi(fps, 0)
+	_anim_accum = 0.0
+	if anim:
+		anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if _anim_fps > 0 \
+				else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+
+
+func _snap_anim_pose() -> void:
+	if _anim_fps > 0 and anim:
+		anim.advance(0.001)
 
 
 func _build_bar() -> void:
@@ -177,11 +219,13 @@ func _build_bar() -> void:
 func play(n: String, blend := 0.15) -> void:
 	if anim.current_animation != n:
 		anim.play(n, blend)
+		_snap_anim_pose()
 
 
 func replay(n: String, blend := 0.05) -> void:
 	anim.play(n, blend)
 	anim.seek(0.0, true)
+	_snap_anim_pose()
 
 
 func alive() -> bool:
@@ -206,7 +250,8 @@ func hit(amount: int, kb: Vector3) -> bool:
 		game._burst(global_position + Vector3(0, _bar_height() * 0.5, 0), Color(0.7, 0.9, 1.0), 6, 3.0)
 		return false
 	hp -= amount
-	bar.visible = true
+	if not (game != null and game.has_method("_is_2d") and game._is_2d()):
+		bar.visible = true
 	bar_mat.set_shader_parameter("ratio", maxf(hp, 0) / float(max_hp))
 	flash(Color.WHITE)
 	knock = _flat(kb) * knock_mult
@@ -255,6 +300,18 @@ func _respawn() -> void:
 
 
 # =====================================================================  loop
+func _process(delta: float) -> void:
+	if _contact_shadow != null:
+		_contact_shadow.visible = model != null and model.visible and model.scale.x > 0.05
+	if _anim_fps > 0 and anim != null:
+		_anim_accum += delta
+		var step_dt := 1.0 / float(_anim_fps)
+		if _anim_accum >= step_dt:
+			var adv := floorf(_anim_accum / step_dt) * step_dt
+			_anim_accum -= adv
+			anim.advance(adv)
+
+
 func _physics_process(delta: float) -> void:
 	_update_shots(delta)
 	_update_waves(delta)
