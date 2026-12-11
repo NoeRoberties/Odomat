@@ -20,6 +20,7 @@ var _attack_buffered := false
 var _attacking = false
 var _last_move_dir: Vector2 = Vector2.DOWN
 var _last_device_is_gamepad := false
+var _punch_tween: Tween
 
 
 func _ready() -> void:
@@ -73,7 +74,18 @@ func _do_attack(player: CharacterBody2D, step: int) -> void:
 	else:
 		_sprite.play("attack_right")
 	_sprite.frame = 0
+	_punch_sprite(step == STRONG_HIT_INDEX)
 	_spawn_swoosh(player, step)
+
+
+func _punch_sprite(is_strong: bool) -> void:
+	if _punch_tween:
+		_punch_tween.kill()
+	var amount := 1.25 if is_strong else 1.12
+	_sprite.scale = Vector2(amount, 2.0 - amount)
+	_punch_tween = create_tween()
+	_punch_tween.tween_property(_sprite, "scale", Vector2.ONE, 0.12 if is_strong else 0.08) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _get_attack_direction(player: CharacterBody2D) -> Vector2:
