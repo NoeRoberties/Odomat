@@ -13,19 +13,22 @@ const COMBO_WINDOW: float = 0.3
 
 @export var attack_speed: float = 1.0
 
-var _cooldown_remaining = 0.0
+var _cooldown_remaining := 0.0
 var _combo_step: int = 0
 var _combo_timer: float = 0.0
 var _attack_buffered := false
-var _attacking = false
+var _attacking := false
 var _last_move_dir: Vector2 = Vector2.DOWN
 var _last_device_is_gamepad := false
 
 
 func _ready() -> void:
-	_sprite = $AnimatedSprite2D
-	_sprite.animation = "walk_left"
-	_original_color = _sprite.self_modulate
+	super._ready()
+	_sprite.animation = "idle_left"
+
+
+func is_playing_action_animation() -> bool:
+	return _attacking
 
 
 func _process(delta: float) -> void:
@@ -56,7 +59,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _try_attack() -> void:
-	var player = get_parent()
+	var player := get_parent() as CharacterBody2D
 	if player == null:
 		return
 	var step := _combo_step
@@ -67,13 +70,24 @@ func _try_attack() -> void:
 
 
 func _do_attack(player: CharacterBody2D, step: int) -> void:
+	var direction := _get_attack_direction(player)
+	var slash_quadrant := _current_quadrant
+	if player is Player:
+		var p := player as Player
+		if p.velocity.length_squared() < 9.0:
+			slash_quadrant = p.set_facing_from_vector(direction)
+		else:
+			slash_quadrant = p.get_facing_quadrant()
+
 	_attacking = true
-	if _last_move_dir.x <= 0.0:
-		_sprite.play("attack_left")
+	var anim_name := "attack_%s" % slash_quadrant
+	_sprite.speed_scale = maxf(attack_speed, 1.0)
+	if _sprite.sprite_frames != null and _sprite.sprite_frames.has_animation(anim_name):
+		_sprite.play(anim_name)
 	else:
-		_sprite.play("attack_right")
+		_sprite.play("attack_left")
 	_sprite.frame = 0
-	_spawn_swoosh(player, step)
+	_spawn_swoosh(player, step, direction)
 
 
 func _get_attack_direction(player: CharacterBody2D) -> Vector2:
@@ -82,14 +96,12 @@ func _get_attack_direction(player: CharacterBody2D) -> Vector2:
 			return _last_move_dir.normalized()
 		return Vector2.DOWN
 
-	var mouse_pos = player.get_global_mouse_position()
+	var mouse_pos := player.get_global_mouse_position()
 	return (mouse_pos - self.global_position).normalized()
 
 
-func _spawn_swoosh(player: CharacterBody2D, step: int) -> void:
+func _spawn_swoosh(player: CharacterBody2D, step: int, direction: Vector2) -> void:
 	var swoosh := SWOOSH_SCENE.instantiate()
-	var direction := _get_attack_direction(player)
-
 	swoosh.global_position = self.global_position + direction * COMBO_RANGE[step]
 	swoosh.rotation = direction.angle() + PI
 	swoosh.scale *= COMBO_SWOOSH_SCALE[step]
@@ -97,33 +109,19 @@ func _spawn_swoosh(player: CharacterBody2D, step: int) -> void:
 	swoosh.trigger_hit(COMBO_DAMAGE[step], player.global_position, COMBO_KNOCKBACK[step], step, step == STRONG_HIT_INDEX)
 
 
-func update_animation(move_dir: Vector2) -> void:
-	if _attacking:
-		return
-	if move_dir == Vector2.ZERO:
-		_sprite.stop()
-		return
-	if move_dir.x < 0.0:
-		_sprite.play("walk_left")
-		_last_move_dir = move_dir
-		return
-	if move_dir.x > 0.0:
-		_sprite.play("walk_right")
-		_last_move_dir = move_dir
-		return
-	if move_dir.y > 0.0:
-		_sprite.play()
-		_last_move_dir = move_dir
-		return
-	if move_dir.y < 0.0:
-		_sprite.play()
-		_last_move_dir = move_dir
-		return
+func apply_locomotion_animation(anim_name: String, quadrant: String, speed_scale: float = 1.0) -> void:
+	match quadrant:
+		"left":     _last_move_dir = Vector2(-1.0, 0.5).normalized()
+		"right":    _last_move_dir = Vector2(1.0, 0.5).normalized()
+		"up_left":  _last_move_dir = Vector2(-1.0, -0.5).normalized()
+		"up_right": _last_move_dir = Vector2(1.0, -0.5).normalized()
+	super.apply_locomotion_animation(anim_name, quadrant, speed_scale)
 
 
 func _on_animated_sprite_2d_animation_finished() -> void:
+	if not _attacking:
+		return
 	_attacking = false
-	if _last_move_dir.x <= 0.0:
-		_sprite.play("walk_left")
-	else:
-		_sprite.play("walk_right")
+	var player := get_parent() as Player
+	if player != null:
+		player.sync_module_to_locomotion(self)
