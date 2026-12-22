@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/robot_core.glb" id="2"]
+
+[node name="CoreDefault" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="EnergyGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.45)
+light_color = Color(0.85, 0.25, 1, 1)
+light_energy = 0.07
+light_specular = 0.0
+omni_range = 1.8

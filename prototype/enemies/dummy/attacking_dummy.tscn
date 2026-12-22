@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/dummy/attacking_dummy.gd" id="1"]
+[ext_resource type="Resource" path="res://enemies/dummy/attacking_dummy_data.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/attacking_dummy.glb" id="3"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="4"]
+[ext_resource type="Script" path="res://combat/hitbox.gd" id="5"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="CylinderShape3D" id="attack"]
+radius = 2.5
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="warning"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.2, 0.15, 0.4)
+
+[sub_resource type="CylinderMesh" id="disc"]
+material = SubResource("warning")
+top_radius = 2.5
+bottom_radius = 2.5
+height = 0.04
+
+[node name="AttackingDummy" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+data = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("3")]
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body")
+
+[node name="HealthLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("attack")
+
+[node name="Telegraph" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("disc")
+cast_shadow = 0

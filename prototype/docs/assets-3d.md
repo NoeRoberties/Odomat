@@ -1,0 +1,63 @@
+# Assets 3D
+
+**Avant chaque nouvel asset, demander à l'équipe** : improviser, partir d'une turnaround sheet, ou s'inspirer d'une image ?
+
+## État actuel
+
+| Asset | Source |
+| --- | --- |
+| Mannequins | Blender, `assets/blender/make_dummies.py` |
+| Robot et modules par défaut | Blender, `assets/blender/make_robot.py`, d'après la turnaround sheet de l'équipe |
+| Décor, borne et PNJ | Primitives Godot |
+
+## De Blender à Godot
+
+1. Garder les sources (`.blend`, scripts) dans `assets/blender/`, que Godot ignore.
+2. Exporter en `.glb` dans `assets/models/`, en se limitant à la sélection et à la scène active.
+3. Instancier le `.glb` sous le nœud visuel de la scène de jeu. Ne pas mettre de logique dans le `.glb`.
+
+Régénérer les mannequins ou le robot : `blender --background --python assets/blender/make_dummies.py` (ou `make_robot.py`), ou *Run Script* dans Blender. Le script recrée le modèle : une retouche faite à la main dans le `.blend` serait perdue.
+
+Les fichiers `.import` ne sont **pas versionnés** (`.gitignore` à la racine du dépôt). Les réglages d'import faits dans Godot sont donc perdus pour les autres : régler l'échelle, l'axe et les matériaux dans Blender.
+
+## Conventions
+
+- 1 unité = 1 mètre, origine au sol, entre les pieds.
+- Le robot regarde `-Z` dans Godot, soit `+Y` dans Blender. Les mannequins regardent `+Z`, face à la caméra.
+
+## Le robot et ses modules
+
+Le robot est en cinq pièces : `robot_body.glb` et un `.glb` par module par défaut. L'origine de chaque module est son point d'attache, et sa position correspond à un repère de `player/robot/robot.tscn` :
+
+| Repère | Position (x, y, z) | Emplacement |
+| --- | --- | --- |
+| `MountRightArm` | 0,303 / 1,033 / 0,033 | Épaule droite |
+| `MountLeftArm` | -0,303 / 1,033 / 0,033 | Épaule gauche |
+| `MountLegs` | 0 / 0,579 / 0 | Bassin |
+| `MountCore` | 0 / 0,905 / -0,23 | Torse |
+
+Pour modéliser un nouveau module, partir de `assets/blender/robot.blend` : remplacer la pièce, garder la même origine, puis exporter avec l'objet ramené en (0, 0, 0). Ne pas renommer les repères. Si un point d'attache change dans `make_robot.py`, reporter la position affichée par le script dans `robot.tscn`.
+
+### Lueur
+
+L'écran de la visière et l'énergie du core brillent grâce à trois réglages :
+
+- **l'émission** des matériaux `RobotVisor`, `RobotEnergy` et `RobotEnergyHot`, dans `make_robot.py` ; les yeux et le bandeau sont dessinés par `paint_visor()` ;
+- **le halo** (*Glow*) du nœud `WorldEnvironment` de `hub/hub.tscn`. Une nouvelle scène de test doit l'activer aussi. Pour plus ou moins de halo, régler `glow_intensity`. Garder les surfaces blanches sous `glow_hdr_threshold`, sinon elles brillent à leur tour ;
+- **deux lumières** violettes : `ScreenGlow` dans `robot.tscn` et `EnergyGlow` dans `core_default.tscn`. Celle du core fait partie du module : chaque nouveau core peut avoir la sienne.
+
+### Animation de marche
+
+Il n'y a ni squelette ni `AnimationPlayer` : le robot est fait de pièces rigides, tournées par le code selon la vitesse réelle.
+
+| Fichier | Rôle |
+| --- | --- |
+| `player/robot/robot.gd` | Cycle de marche, inclinaison et rebond du corps. Réglages : `stride_length`, `walk_lean`, `dash_lean`, `bob_height` |
+| `player/robot/gait.gd` | État de la marche transmis aux modules |
+| `modules/_base/legs_module.gd` | Cuisses, genoux et pieds |
+| `modules/_base/arm_module.gd` | Balancement des bras et pli du coude |
+
+Pour qu'un nouveau modèle s'anime, garder ces noms d'objets dans le `.glb`, avec l'origine de chaque pièce sur son articulation :
+
+- **jambes :** `RightThigh` > `RightShin` > `RightFoot`, avec `RightKneeCap` (facultatif) sous `RightThigh`, et pareil avec `Left` ;
+- **bras :** un objet dont le nom finit par `Forearm`, facultatif. Sans lui, le bras se balance d'un bloc.

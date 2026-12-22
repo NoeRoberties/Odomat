@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://npcs/npc_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "PNJ d'exemple"
+lines = PackedStringArray("Bienvenue dans le hub de prototypage.", "Les mannequins sont à ta gauche. Celui en rouge riposte : évite-le au dernier moment.")

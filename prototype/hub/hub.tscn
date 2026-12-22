@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
+[ext_resource type="Script" path="res://player/camera_rig.gd" id="camera"]
+[ext_resource type="PackedScene" path="res://hub/zone.tscn" id="zone"]
+[ext_resource type="Shader" path="res://hub/grid.gdshader" id="grid"]
+[ext_resource type="PackedScene" path="res://enemies/dummy/dummy.tscn" id="dummy"]
+[ext_resource type="PackedScene" path="res://enemies/dummy/attacking_dummy.tscn" id="attacker"]
+[ext_resource type="PackedScene" path="res://npcs/npc.tscn" id="npc"]
+[ext_resource type="Resource" path="res://npcs/example_npc.tres" id="npc_data"]
+[ext_resource type="PackedScene" path="res://interactables/reset_terminal.tscn" id="terminal"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://ui/module_menu.tscn" id="menu"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="dialogue"]
+[ext_resource type="PackedScene" path="res://ui/dev_panel.tscn" id="dev"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.09, 0.09, 0.13, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.95, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.35
+glow_strength = 1.0
+glow_hdr_threshold = 0.95
+
+[sub_resource type="ShaderMaterial" id="floor_mat"]
+shader = ExtResource("grid")
+
+[sub_resource type="StandardMaterial3D" id="wall_mat"]
+albedo_color = Color(0.36, 0.38, 0.46, 1)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(40, 1, 30)
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("floor_mat")
+size = Vector3(40, 1, 30)
+
+[sub_resource type="BoxShape3D" id="wall_x_shape"]
+size = Vector3(41, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="wall_x_mesh"]
+material = SubResource("wall_mat")
+size = Vector3(41, 1, 0.5)
+
+[sub_resource type="BoxShape3D" id="wall_z_shape"]
+size = Vector3(0.5, 3, 30)
+
+[sub_resource type="BoxMesh" id="wall_z_mesh"]
+material = SubResource("wall_mat")
+size = Vector3(0.5, 1, 30)
+
+[node name="Hub" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 0)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("floor_mesh")
+
+[node name="WallNorth" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15.25)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/WallNorth"]
+shape = SubResource("wall_x_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("wall_x_mesh")
+
+[node name="WallSouth" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 15.25)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/WallSouth"]
+shape = SubResource("wall_x_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("wall_x_mesh")
+
+[node name="WallWest" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.25, 1.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/WallWest"]
+shape = SubResource("wall_z_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("wall_z_mesh")
+
+[node name="WallEast" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.25, 1.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/WallEast"]
+shape = SubResource("wall_z_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/WallEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("wall_z_mesh")
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="Training" parent="Zones" instance=ExtResource("zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -5)
+title = "Mannequins"
+size = Vector2(14, 16)
+color = Color(0.9, 0.45, 0.35, 0.18)
+
+[node name="Npcs" parent="Zones" instance=ExtResource("zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 7.5)
+title = "PNJ"
+size = Vector2(14, 9)
+color = Color(0.95, 0.8, 0.35, 0.18)
+
+[node name="Puzzles" parent="Zones" instance=ExtResource("zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -6)
+title = "Énigmes"
+size = Vector2(14, 14)
+color = Color(0.4, 0.7, 0.95, 0.18)
+
+[node name="Enemies" parent="Zones" instance=ExtResource("zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 9)
+title = "Ennemis"
+size = Vector2(14, 8)
+color = Color(0.7, 0.4, 0.95, 0.18)
+
+[node name="Dummy1" parent="Zones/Training" instance=ExtResource("dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -3)
+
+[node name="Dummy2" parent="Zones/Training" instance=ExtResource("dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -3)
+
+[node name="Dummy3" parent="Zones/Training" instance=ExtResource("dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -3)
+
+[node name="AttackingDummy" parent="Zones/Training" instance=ExtResource("attacker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.5)
+
+[node name="ResetTerminal" parent="Zones/Training" instance=ExtResource("terminal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, -3)
+
+[node name="ExampleNpc" parent="Zones/Npcs" instance=ExtResource("npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+data = ExtResource("npc_data")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+current = true
+fov = 50.0
+script = ExtResource("camera")
+target = NodePath("../Player")
+
+[node name="Hud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("hud")]
+player = NodePath("../Player")
+
+[node name="DevPanel" parent="." instance=ExtResource("dev")]
+
+[node name="DialogueBox" parent="." instance=ExtResource("dialogue")]
+
+[node name="ModuleMenu" parent="." node_paths=PackedStringArray("player") instance=ExtResource("menu")]
+player = NodePath("../Player")

@@ -1,0 +1,5 @@
+.godot/
+/android/
+*.blend1
+# Texture extraite de robot_body.glb par Godot à l'import
+/assets/models/robot_body_robot_visor.png

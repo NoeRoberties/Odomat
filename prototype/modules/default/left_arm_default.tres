@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ModuleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modules/default/left_arm_default.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Bras gauche standard"
+description = "Module par défaut, sans effet."
+slot = 1
+scene = ExtResource("2")
+is_default = true

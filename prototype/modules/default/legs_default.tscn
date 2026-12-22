@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/_base/legs_module.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/robot_legs.glb" id="2"]
+
+[node name="LegsDefault" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]

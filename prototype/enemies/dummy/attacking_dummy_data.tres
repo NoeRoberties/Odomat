@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/_base/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Mannequin attaquant"
+max_health = 100
+knockback_factor = 0.0
+attack_damage = 15
+attack_is_heavy = true

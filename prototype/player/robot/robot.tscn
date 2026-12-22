@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bbo0r0q687uee"]
+
+[ext_resource type="Script" uid="uid://bhe4nlwbvkbga" path="res://player/robot/robot.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://cxcdxn6na1wwh" path="res://assets/models/robot_body.glb" id="2"]
+
+[node name="Robot" type="Node3D" unique_id=1433546164]
+script = ExtResource("1")
+stride_length = 3.2
+
+[node name="Pose" type="Node3D" parent="." unique_id=566418736]
+
+[node name="Body" parent="Pose" unique_id=866724859 instance=ExtResource("2")]
+
+[node name="ScreenGlow" type="OmniLight3D" parent="Pose" unique_id=1889760593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.75)
+light_color = Color(0.72, 0.2, 1, 1)
+light_energy = 0.1
+light_specular = 0.0
+omni_range = 2.2
+
+[node name="MountRightArm" type="Marker3D" parent="Pose" unique_id=1482793167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.303, 1.033, 0.033)
+
+[node name="MountLeftArm" type="Marker3D" parent="Pose" unique_id=1379306697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.303, 1.033, 0.033)
+
+[node name="MountLegs" type="Marker3D" parent="Pose" unique_id=769050690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.579, 0)
+
+[node name="MountCore" type="Marker3D" parent="Pose" unique_id=877045558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.905, -0.23)

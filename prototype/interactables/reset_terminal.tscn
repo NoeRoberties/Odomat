@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interactables/reset_terminal.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.8, 1.2, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.25, 0.28, 0.34, 1)
+
+[sub_resource type="StandardMaterial3D" id="screen"]
+albedo_color = Color(0.3, 0.8, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.8, 1, 1)
+
+[sub_resource type="BoxMesh" id="body_mesh"]
+material = SubResource("dark")
+size = Vector3(0.8, 1.2, 0.5)
+
+[sub_resource type="BoxMesh" id="screen_mesh"]
+material = SubResource("screen")
+size = Vector3(0.6, 0.06, 0.35)
+
+[node name="ResetTerminal" type="Area3D"]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("1")
+prompt = "Réinitialiser les mannequins"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("body_mesh")
+
+[node name="Screen" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+mesh = SubResource("screen_mesh")
