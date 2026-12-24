@@ -22,21 +22,25 @@ func _ready() -> void:
 	for slot: ModuleData.Slot in ACTIONS:
 		var data := ModuleCatalog.default_for(slot)
 		if data != null:
-			equip(data)
+			equip(data, slot)
 
 
-func equip(data: ModuleData) -> void:
-	unequip(data.slot)
+func equip(data: ModuleData, slot: ModuleData.Slot) -> void:
+	if not data.fits(slot):
+		push_error("« %s » ne va pas sur cet emplacement." % data.display_name)
+		return
+	unequip(slot)
 	var module := data.scene.instantiate() as Module
 	if module == null:
 		push_error("La racine de la scène de « %s » doit hériter de Module." % data.display_name)
 		return
 	module.data = data
 	module.player = player
-	_modules[data.slot] = module
-	robot.get_mount(data.slot).add_child(module)
+	module.slot = slot
+	_modules[slot] = module
+	robot.get_mount(slot).add_child(module)
 	module._on_equipped()
-	module_changed.emit(data.slot, data)
+	module_changed.emit(slot, data)
 
 
 func unequip(slot: ModuleData.Slot) -> void:

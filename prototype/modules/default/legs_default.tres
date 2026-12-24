@@ -7,6 +7,6 @@
 script = ExtResource("1")
 display_name = "Jambes standard"
 description = "Module par défaut, sans effet."
-slot = 2
+type = 1
 scene = ExtResource("2")
 is_default = true

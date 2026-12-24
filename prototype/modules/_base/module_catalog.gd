@@ -16,7 +16,7 @@ static func all() -> Array[ModuleData]:
 static func for_slot(slot: ModuleData.Slot) -> Array[ModuleData]:
 	var found: Array[ModuleData] = []
 	for data in all():
-		if data.slot == slot:
+		if data.fits(slot):
 			found.append(data)
 	return found
 

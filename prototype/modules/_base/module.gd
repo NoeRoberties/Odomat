@@ -5,6 +5,8 @@ extends Node3D
 
 var player: Player
 var data: ModuleData
+## Emplacement où le module est monté.
+var slot: ModuleData.Slot
 
 
 ## Appelé une fois le module monté sur le robot.

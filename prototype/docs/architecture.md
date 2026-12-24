@@ -6,7 +6,7 @@
 | --- | --- |
 | `hub/` | Scène principale `hub.tscn` et zones colorées au sol |
 | `player/` | Déplacement, dash et sa traînée, caméra (suivi et mode libre), équipement (`loadout.gd`), corps du robot (`robot/`) |
-| `modules/` | `_base/` (classes communes), `default/` (4 modules sans effet) |
+| `modules/` | `_base/` (classes communes), `default/` (3 modules sans effet, celui des bras sert aux deux côtés) |
 | `combat/` | Coups, hitbox et hurtbox, partagés par le joueur et les ennemis ; PV des ennemis |
 | `enemies/` | `_base/` et `dummy/` (mannequin passif, mannequin attaquant) |
 | `npcs/`, `interactables/`, `puzzles/` | PNJ, éléments interactifs, énigmes |

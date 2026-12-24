@@ -61,8 +61,13 @@ func _test_player() -> void:
 
 
 func _is_standing() -> bool:
-	for part: String in ["RightThigh", "LeftThigh", "RightShin", "LeftShin", "RightForearm", "LeftForearm"]:
-		var node := _player.find_child(part, true, false) as Node3D
+	var parts: Array[Node] = []
+	for part: String in ["RightThigh", "LeftThigh", "RightShin", "LeftShin"]:
+		parts.append(_player.find_child(part, true, false))
+	for slot: ModuleData.Slot in [ModuleData.Slot.RIGHT_ARM, ModuleData.Slot.LEFT_ARM]:
+		parts.append(_player.loadout.get_module(slot).find_child("*Forearm", true, false))
+	for part in parts:
+		var node := part as Node3D
 		if node == null or node.rotation.length() > 0.02:
 			return false
 	return true
@@ -80,11 +85,37 @@ func _test_modules() -> void:
 	root.free()
 	var data := ModuleData.new()
 	data.scene = scene
-	_player.loadout.equip(data)
-	var weapon := _player.loadout.get_module(ModuleData.Slot.RIGHT_ARM)
-	await _press("module_right_arm")
-	_check(weapon.get("calls") == ["equipped", "pressed", "released"], "le bouton atteint le module")
-	_player.loadout.equip(ModuleCatalog.default_for(ModuleData.Slot.RIGHT_ARM))
+	var arms: Array[ModuleData.Slot] = [ModuleData.Slot.RIGHT_ARM, ModuleData.Slot.LEFT_ARM]
+	for slot in arms:
+		_player.loadout.equip(data, slot)
+	for slot in arms:
+		var weapon := _player.loadout.get_module(slot)
+		await _press(Loadout.ACTIONS[slot])
+		_check(weapon.get("calls") == ["equipped", "pressed", "released"], "le bouton atteint le module, emplacement %d" % slot)
+	for slot in arms:
+		_player.loadout.equip(ModuleCatalog.default_for(slot), slot)
+	_check(ModuleCatalog.for_slot(arms[0]) == ModuleCatalog.for_slot(arms[1]), "les deux bras proposent les mêmes modules")
+	_check(not data.fits(ModuleData.Slot.LEGS) and not data.fits(ModuleData.Slot.CORE), "un bras ne va que sur un bras")
+	_test_arm_mirror()
+
+
+func _test_arm_mirror() -> void:
+	var arm := ArmModule.new()
+	var model := Node3D.new()
+	model.name = "Model"
+	arm.add_child(model)
+	var hitbox := Node3D.new()
+	hitbox.position = Vector3(-0.3, 0.0, -1.0)
+	arm.add_child(hitbox)
+	arm.slot = ModuleData.Slot.LEFT_ARM
+	add_child(arm)
+	var gait := Gait.new()
+	gait.amount = 1.0
+	arm._animate_walk(gait)
+	_check(model.basis.determinant() < 0.0, "le modèle est en miroir à gauche")
+	_check(hitbox.position.is_equal_approx(Vector3(0.3, 0.0, -1.0)) and hitbox.basis.determinant() > 0.0,
+		"la hitbox passe de l'autre côté, sans échelle négative")
+	arm.queue_free()
 
 
 func _test_dummy() -> void:

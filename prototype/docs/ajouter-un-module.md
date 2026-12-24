@@ -22,7 +22,7 @@ Hériter de la bonne base et surcharger seulement les fonctions utiles :
 | `_on_released(held_time)` | Bouton relâché, ou module retiré pendant l'appui |
 | `_animate_walk(gait)` | Chaque frame physique, pour une animation de marche sur mesure |
 
-Ne pas lire `Input` dans un module : `Loadout` transmet déjà le bon bouton. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player` et `data` sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
+Ne pas lire `Input` dans un module : `Loadout` transmet déjà le bon bouton. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player`, `data` et `slot` (emplacement où le module est monté) sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
 
 Exemple d'attaque de mêlée, `modules/example/example.gd` :
 
@@ -63,16 +63,16 @@ func _on_pressed() -> void:
 2. Ajouter les visuels sous un nœud nommé **`Model`** : c'est lui qui s'anime. L'origine de la scène est le point d'attache sur le robot, l'avant est `-Z`.
 3. Pour une attaque de mêlée, ajouter un `Area3D` nommé `Hitbox` avec le script `combat/hitbox.gd`, un `CollisionShape3D`, **couche 0** et **masque `hittable`**. La placer à côté de `Model`, pas dedans, pour qu'elle ne suive pas le balancement du bras.
 
-Les bras sont attachés à l'épaule, à 1,03 m du sol et 0,30 m du centre. Décaler la hitbox pour la centrer devant le robot. Un projectile s'ajoute à `get_tree().current_scene`, pas au module, sinon il suivrait le robot.
+Les bras sont attachés à l'épaule, à 1,03 m du sol et 0,30 m du centre. Construire la scène **pour le bras droit** : à gauche, `ArmModule` met en miroir `Model` et les nœuds placés à côté (hitbox, point de tir). Décaler la hitbox pour la centrer devant le robot (`x = -0.3`). Un projectile s'ajoute à `get_tree().current_scene`, pas au module, sinon il suivrait le robot.
 
 ## 3. La fiche
 
 Clic droit dans le dossier → *Nouvelle ressource* → `ModuleData` :
 
 - `display_name`, `description` : textes du menu ;
-- `slot` : bras droit, bras gauche, jambes ou core ;
+- `type` : bras, jambes ou core. Un module de bras se monte à droite, à gauche ou des deux côtés à la fois ;
 - `scene` : la scène du module ;
-- `is_default` : laisser décoché, un seul module par défaut par emplacement.
+- `is_default` : laisser décoché, un seul module par défaut par type (celui des bras sert aux deux côtés).
 
 ## Ce que le joueur met à disposition
 

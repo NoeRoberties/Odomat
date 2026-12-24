@@ -68,5 +68,5 @@ func _add_row(slot: ModuleData.Slot) -> void:
 			choice.select(index)
 			description.text = modules[index].description
 	choice.item_selected.connect(func(index: int) -> void:
-		player.loadout.equip(modules[index])
+		player.loadout.equip(modules[index], slot)
 		description.text = modules[index].description)
