@@ -16,6 +16,7 @@ func _ready() -> void:
 	await _frames(20)
 	await _test_player()
 	await _test_modules()
+	await _test_hammer()
 	await _test_dummy()
 	await _test_attacking_dummy()
 	await _test_npc()
@@ -97,6 +98,37 @@ func _test_modules() -> void:
 	_check(ModuleCatalog.for_slot(arms[0]) == ModuleCatalog.for_slot(arms[1]), "les deux bras proposent les mêmes modules")
 	_check(not data.fits(ModuleData.Slot.LEGS) and not data.fits(ModuleData.Slot.CORE), "un bras ne va que sur un bras")
 	_test_arm_mirror()
+
+
+func _test_hammer() -> void:
+	var data := load("res://modules/melee/marteau/hammer.tres") as ModuleData
+	_check(data != null and data in ModuleCatalog.for_slot(ModuleData.Slot.RIGHT_ARM),
+		"le marteau apparaît dans le catalogue des modules de bras")
+	if data == null:
+		return
+
+	var dummy := _hub.get_node("Zones/Training/Dummy1") as Enemy
+	DevTools.ai_frozen = true
+	dummy.reset()
+	_player.global_position = dummy.global_position + Vector3(0.0, 0.0, 2.0)
+	_player.facing_direction = Vector3.FORWARD
+	_player.loadout.equip(data, ModuleData.Slot.RIGHT_ARM)
+	await _frames(3)
+
+	var health_before := dummy.health.current
+	var hammer := _player.loadout.get_module(ModuleData.Slot.RIGHT_ARM)
+	hammer._on_pressed()
+	await _frames(5)
+	_check(dummy.health.current < health_before, "le marteau touche un mannequin dans sa zone d'impact")
+
+	var health_after := dummy.health.current
+	hammer._on_pressed()
+	await _frames(5)
+	_check(dummy.health.current == health_after, "le cooldown empêche une seconde frappe immédiate")
+
+	_player.loadout.equip(ModuleCatalog.default_for(ModuleData.Slot.RIGHT_ARM), ModuleData.Slot.RIGHT_ARM)
+	dummy.reset()
+	DevTools.ai_frozen = false
 
 
 func _test_arm_mirror() -> void:

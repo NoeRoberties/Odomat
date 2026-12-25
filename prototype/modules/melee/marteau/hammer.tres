@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ModuleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modules/melee/marteau/hammer.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Marteau"
+description = "Frappe lourde en zone devant le robot."
+type = 0
+scene = ExtResource("2")
+is_default = false
