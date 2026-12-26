@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Marteau"
-description = "Frappe lourde en zone devant le robot."
+description = "Frappe devant le robot ; maintenir pour charger une attaque en zone autour de soi."
 type = 0
 scene = ExtResource("2")
 is_default = false

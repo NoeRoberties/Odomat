@@ -117,14 +117,45 @@ func _test_hammer() -> void:
 
 	var health_before := dummy.health.current
 	var hammer := _player.loadout.get_module(ModuleData.Slot.RIGHT_ARM)
+	var preview := hammer.get_node("AoEPreview") as MeshInstance3D
+	var attack_pivot := hammer.get_node("Model/AttackPivot") as Node3D
 	hammer._on_pressed()
-	await _frames(5)
+	hammer._on_released(0.0)
+	await _frames(3)
+	_check(preview.visible and attack_pivot.rotation.x > 0.0,
+		"la frappe simple montre sa zone pendant le mouvement d'attaque")
+	await _frames(30)
 	_check(dummy.health.current < health_before, "le marteau touche un mannequin dans sa zone d'impact")
 
 	var health_after := dummy.health.current
 	hammer._on_pressed()
+	hammer._on_released(0.0)
 	await _frames(5)
 	_check(dummy.health.current == health_after, "le cooldown empêche une seconde frappe immédiate")
+
+	var tap_damage := health_before - health_after
+	await _frames(60)
+	dummy.reset()
+	_player.global_position = dummy.global_position + Vector3(1.7, 0.0, 2.0)
+	_player.facing_direction = Vector3.FORWARD
+	await _frames(3)
+	hammer._on_pressed()
+	hammer._on_released(0.0)
+	await _frames(30)
+	_check(dummy.health.current == 100, "une frappe brève reste centrée devant le robot")
+
+	await _frames(60)
+	hammer._on_pressed()
+	hammer._on_held(1.5, 1.0 / 60.0)
+	var preview_mesh := preview.mesh as CylinderMesh
+	var impact_shape := (hammer.get_node("Hitbox/CollisionShape3D") as CollisionShape3D).shape as CylinderShape3D
+	_check(preview.visible and is_equal_approx(preview_mesh.top_radius, impact_shape.radius),
+		"la zone chargée est visible à sa taille réelle")
+	hammer._on_released(1.5)
+	await _frames(35)
+	var charged_damage := 100 - dummy.health.current
+	_check(charged_damage > tap_damage, "la charge augmente les dégâts")
+	_check(dummy.health.current < 100, "l'attaque chargée atteint la zone autour du robot")
 
 	_player.loadout.equip(ModuleCatalog.default_for(ModuleData.Slot.RIGHT_ARM), ModuleData.Slot.RIGHT_ARM)
 	dummy.reset()
