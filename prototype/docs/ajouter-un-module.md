@@ -20,9 +20,18 @@ Hériter de la bonne base et surcharger seulement les fonctions utiles :
 | `_on_pressed()` | Bouton enfoncé |
 | `_on_held(held_time, delta)` | Chaque frame physique tant que le bouton est maintenu |
 | `_on_released(held_time)` | Bouton relâché, ou module retiré pendant l'appui |
+| `_on_special_pressed()` | Commande spéciale d'un bras enfoncée |
 | `_animate_walk(gait)` | Chaque frame physique, pour une animation de marche sur mesure |
 
-Ne pas lire `Input` dans un module : `Loadout` transmet déjà le bon bouton. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player`, `data` et `slot` (emplacement où le module est monté) sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
+Ne pas lire `Input` dans un module : `Loadout` transmet déjà ses commandes. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player`, `data` et `slot` (emplacement où le module est monté) sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
+
+## Spécial d'un module de bras
+
+Chaque instance de `ArmModule` possède sa propre jauge. Par défaut, elle se remplit après 5 coups qui touchent un `Enemy` avec une `Hitbox` enfant du module. Le seuil est réglable avec `special_hits_to_fill`. Pour un projectile ou une attaque sans hitbox enfant, appeler `register_special_hit()` lorsqu'un ennemi est effectivement touché.
+
+`Loadout` transmet l'action de spécial du bras à `_on_special_pressed()`. Quand la jauge est pleine, cette fonction appelle `_activate_special()` ; la surcharger pour appliquer le comportement propre au module et retourner `true` si l'activation est acceptée. Le mécanisme commun remet alors sa jauge à zéro. Le nombre et la nature des attaques renforcées appartiennent au module, pas à `ArmModule`.
+
+Commandes AZERTY par défaut : `C` pour le bras droit, `A` pour le bras gauche. Elles sont configurées dans l'Input Map.
 
 Exemple d'attaque de mêlée, `modules/example/example.gd` :
 
@@ -63,6 +72,8 @@ func _on_pressed() -> void:
 2. Ajouter les visuels sous un nœud nommé **`Model`** : c'est lui qui s'anime. L'origine de la scène est le point d'attache sur le robot, l'avant est `-Z`.
 3. Pour une attaque de mêlée, ajouter un `Area3D` nommé `Hitbox` avec le script `combat/hitbox.gd`, un `CollisionShape3D`, **couche 0** et **masque `hittable`**. La placer à côté de `Model`, pas dedans, pour qu'elle ne suive pas le balancement du bras.
 
+Pour lancer un ennemi, régler `Hitbox.launch_velocity` (vitesse ascendante en m/s). La valeur par défaut `0` ne lance personne ; `EnemyData.launch_factor` ajuste la réaction de chaque type d'ennemi.
+
 Les bras sont attachés à l'épaule, à 1,03 m du sol et 0,30 m du centre. Construire la scène **pour le bras droit** : à gauche, `ArmModule` met en miroir `Model` et les nœuds placés à côté (hitbox, point de tir). Décaler la hitbox pour la centrer devant le robot (`x = -0.3`). Un projectile s'ajoute à `get_tree().current_scene`, pas au module, sinon il suivrait le robot.
 
 ## 3. La fiche
@@ -81,9 +92,12 @@ Clic droit dans le dossier → *Nouvelle ressource* → `ModuleData` :
 | `player.facing_direction` | Direction dans laquelle regarde le robot : c'est celle des attaques |
 | `player.get_move_direction()` | Direction de déplacement demandée |
 | `player.dash.is_dashing()` | Dash en cours ? |
+| `player.dash.get_remaining_duration()` | Temps restant au dash en cours |
 | `player.dash.try_dash_attack()` | Dépense la seconde charge ; `true` si l'attaque dashée est permise |
 | `player.consume_riposte()` | Dépense la riposte ; `true` si elle était prête |
 | `player.apply_knockback(vecteur)` | Pousse le joueur (recul d'une arme, propulsion) |
+
+Un module peut combiner son attaque au dash avec `try_dash_attack()`. Le dash dépense une charge au départ, puis l'attaque dashée dépense la seconde.
 
 ## Vérifier
 

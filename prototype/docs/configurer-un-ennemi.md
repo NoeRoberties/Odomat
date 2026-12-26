@@ -8,6 +8,7 @@ Ouvrir sa fiche `EnemyData`, par exemple `enemies/dummy/attacking_dummy_data.tre
 | --- | --- |
 | `max_health` | Points de vie |
 | `knockback_factor` | 0 = insensible au recul, 1 = normal |
+| `launch_factor` | 0 = insensible au lancement vertical, 1 = vitesse normale |
 | `respawn_delay` | Délai de réapparition ; négatif = disparaît définitivement |
 | `move_speed` | Vitesse, à utiliser dans `_ai` |
 | `attack_knockback` | Force du recul infligé au joueur |

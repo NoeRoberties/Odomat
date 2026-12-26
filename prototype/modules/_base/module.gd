@@ -1,5 +1,5 @@
-## Base de tous les modules. Un module = un seul bouton : surcharger seulement
-## les fonctions utiles. Voir docs/ajouter-un-module.md.
+## Base de tous les modules. Les bras ont une commande d'attaque et une de spécial.
+## Voir docs/ajouter-un-module.md.
 class_name Module
 extends Node3D
 
@@ -31,6 +31,11 @@ func _on_held(_held_time: float, _delta: float) -> void:
 
 ## Le bouton est relâché.
 func _on_released(_held_time: float) -> void:
+	pass
+
+
+## Le bouton de spécial du bras vient d'être enfoncé.
+func _on_special_pressed() -> void:
 	pass
 
 

@@ -10,6 +10,10 @@ const ACTIONS := {
 	ModuleData.Slot.LEGS: &"module_legs",
 	ModuleData.Slot.CORE: &"module_core",
 }
+const SPECIAL_ACTIONS := {
+	ModuleData.Slot.RIGHT_ARM: &"special_right_arm",
+	ModuleData.Slot.LEFT_ARM: &"special_left_arm",
+}
 
 @export var player: Player
 @export var robot: Robot
@@ -64,6 +68,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(ACTIONS[slot]) and get_module(slot) != null:
 			_held_times[slot] = 0.0
 			get_module(slot)._on_pressed()
+	for slot: ModuleData.Slot in SPECIAL_ACTIONS:
+		if event.is_action_pressed(SPECIAL_ACTIONS[slot]) and get_module(slot) != null:
+			get_module(slot)._on_special_pressed()
 
 
 func _physics_process(delta: float) -> void:

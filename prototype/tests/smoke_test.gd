@@ -92,7 +92,9 @@ func _test_modules() -> void:
 	for slot in arms:
 		var weapon := _player.loadout.get_module(slot)
 		await _press(Loadout.ACTIONS[slot])
-		_check(weapon.get("calls") == ["equipped", "pressed", "released"], "le bouton atteint le module, emplacement %d" % slot)
+		await _press(Loadout.SPECIAL_ACTIONS[slot])
+		_check(weapon.get("calls") == ["equipped", "pressed", "released", "special_pressed"],
+			"les commandes d'attaque et de spécial atteignent le module, emplacement %d" % slot)
 	for slot in arms:
 		_player.loadout.equip(ModuleCatalog.default_for(slot), slot)
 	_check(ModuleCatalog.for_slot(arms[0]) == ModuleCatalog.for_slot(arms[1]), "les deux bras proposent les mêmes modules")
@@ -116,9 +118,11 @@ func _test_hammer() -> void:
 	await _frames(3)
 
 	var health_before := dummy.health.current
-	var hammer := _player.loadout.get_module(ModuleData.Slot.RIGHT_ARM)
+	var ground_height := dummy.global_position.y
+	var hammer := _player.loadout.get_module(ModuleData.Slot.RIGHT_ARM) as HammerModule
 	var preview := hammer.get_node("AoEPreview") as MeshInstance3D
 	var attack_pivot := hammer.get_node("Model/AttackPivot") as Node3D
+	var attack_hitbox := hammer.get_node("Hitbox") as Hitbox
 	hammer._on_pressed()
 	hammer._on_released(0.0)
 	await _frames(3)
@@ -126,6 +130,9 @@ func _test_hammer() -> void:
 		"la frappe simple montre sa zone pendant le mouvement d'attaque")
 	await _frames(30)
 	_check(dummy.health.current < health_before, "le marteau touche un mannequin dans sa zone d'impact")
+	_check(hammer.get_special_hit_count() > 0, "un coup réussi remplit la jauge du bras")
+	_check(absf(dummy.global_position.y - ground_height) < 0.02,
+		"une frappe simple ne projette pas le mannequin")
 
 	var health_after := dummy.health.current
 	hammer._on_pressed()
@@ -156,8 +163,78 @@ func _test_hammer() -> void:
 	var charged_damage := 100 - dummy.health.current
 	_check(charged_damage > tap_damage, "la charge augmente les dégâts")
 	_check(dummy.health.current < 100, "l'attaque chargée atteint la zone autour du robot")
+	_check(dummy.global_position.y > ground_height + 0.1,
+		"une charge maximale projette le mannequin vers le haut")
+
+	await _frames(60)
+	dummy.reset()
+	_player.global_position = dummy.global_position + Vector3(0.0, 0.0, 1.5)
+	_player.facing_direction = Vector3.FORWARD
+	_player.dash.reset()
+	await _frames(3)
+
+	var rush_start_z := dummy.global_position.z
+	hammer._on_pressed()
+	_player.start_dash()
+	hammer._on_held(1.0 / 60.0, 1.0 / 60.0)
+	_check(_player.dash.charges == 0, "la ruée dépense les deux charges du dash")
+	_check(preview.visible, "la zone d'impact reste visible pendant la ruée")
+	await _frames(8)
+	_check(attack_pivot.rotation.y > 0.0, "le bras tourne pendant la ruée")
+	_check(dummy.health.current < 100, "la ruée endommage les ennemis dans sa zone")
+	_check(dummy.global_position.z < rush_start_z, "la ruée repousse les ennemis")
+
+	await _frames(60)
+	var left_hammer := _player.loadout.get_module(ModuleData.Slot.LEFT_ARM) as HammerModule
+	if left_hammer == null:
+		_player.loadout.equip(data, ModuleData.Slot.LEFT_ARM)
+		left_hammer = _player.loadout.get_module(ModuleData.Slot.LEFT_ARM) as HammerModule
+	_check(left_hammer != null and left_hammer.get_special_hit_count() == 0,
+		"la jauge du bras gauche est indépendante")
+	if left_hammer != null:
+		left_hammer._on_special_pressed()
+		_check(not left_hammer.is_special_active(), "un module ne peut pas activer un spécial sans jauge pleine")
+
+	var enemy_hurtbox := dummy.get_node("Hurtbox") as Hurtbox
+	var player_hurtbox := _player.get_node("Hurtbox") as Hurtbox
+	var hit := Hit.new()
+	var hits_needed := hammer.special_hits_to_fill - hammer.get_special_hit_count()
+	for _index in range(hits_needed):
+		attack_hitbox.hit_landed.emit(enemy_hurtbox, hit)
+	var full_gauge := hammer.get_special_hit_count()
+	attack_hitbox.hit_landed.emit(player_hurtbox, hit)
+	_check(full_gauge == hammer.special_hits_to_fill and hammer.get_special_hit_count() == full_gauge,
+		"seuls les ennemis remplissent la jauge")
+
+	_player.dash.reset()
+	_player.global_position = Vector3.ZERO
+	hammer._on_special_pressed()
+	_check(hammer.is_special_active() and hammer.get_special_hit_count() == 0,
+		"le spécial du marteau s'active manuellement et vide sa jauge")
+	await _frames(10)
+	_check(attack_pivot.scale.x > 1.0, "le modèle du bras grossit pendant le spécial")
+	var health_before_special := dummy.health.current
+	for attack_index in range(hammer.special_attacks_per_activation):
+		hammer._on_pressed()
+		hammer._on_released(0.0)
+		_check(hammer.get_special_attacks_remaining() == hammer.special_attacks_per_activation - attack_index - 1,
+			"chaque attaque lancée consomme une utilisation du spécial")
+		if attack_index == 0:
+			var collision := hammer.get_node("Hitbox/CollisionShape3D") as CollisionShape3D
+			var special_shape := collision.shape as CylinderShape3D
+			_check(attack_hitbox.damage == roundi(hammer.damage * hammer.special_damage_multiplier),
+				"le spécial augmente les dégâts du marteau")
+			_check(is_equal_approx(special_shape.radius, hammer.impact_radius * hammer.special_radius_multiplier),
+				"le spécial augmente la portée du marteau")
+			_check(hammer.get_cooldown_left() < hammer.cooldown,
+				"le spécial accélère les attaques du marteau")
+		await _frames(60)
+	_check(not hammer.is_special_active(), "le spécial du marteau finit après ses cinq attaques")
+	_check(dummy.health.current == health_before_special, "les attaques spéciales manquées consomment quand même une utilisation")
 
 	_player.loadout.equip(ModuleCatalog.default_for(ModuleData.Slot.RIGHT_ARM), ModuleData.Slot.RIGHT_ARM)
+	_player.loadout.equip(ModuleCatalog.default_for(ModuleData.Slot.LEFT_ARM), ModuleData.Slot.LEFT_ARM)
+	_player.dash.reset()
 	dummy.reset()
 	DevTools.ai_frozen = false
 

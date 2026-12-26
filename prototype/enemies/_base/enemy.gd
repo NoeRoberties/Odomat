@@ -13,6 +13,7 @@ const GRAVITY := 25.0
 var health: Health
 
 var _knockback := Vector3.ZERO
+var _pending_launch_velocity := 0.0
 var _spawn_transform: Transform3D
 var _respawn_left := 0.0
 var _hit_tween: Tween
@@ -46,7 +47,13 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _knockback.x
 		velocity.z = _knockback.z
 		_knockback = _knockback.move_toward(Vector3.ZERO, 40.0 * delta)
-	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	if _pending_launch_velocity > 0.0:
+		velocity.y = maxf(velocity.y, _pending_launch_velocity)
+		_pending_launch_velocity = 0.0
+	elif is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= GRAVITY * delta
 	move_and_slide()
 
 
@@ -75,6 +82,7 @@ func reset() -> void:
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	_knockback = Vector3.ZERO
+	_pending_launch_velocity = 0.0
 	_set_alive(true)
 	health.reset()
 	_on_reset()
@@ -85,6 +93,9 @@ func _on_hit_received(hit: Hit) -> void:
 		return
 	FloatingText.spawn(self, str(hit.damage), Color(1.0, 0.85, 0.3))
 	_knockback = hit.direction * hit.knockback * data.knockback_factor
+	_pending_launch_velocity = maxf(
+		_pending_launch_velocity,
+		hit.launch_velocity * data.launch_factor)
 	_play_hit_feedback()
 	hit_taken.emit(hit)
 	health.take(hit.damage)

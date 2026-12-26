@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const GAME_HELP := "Tab / Back : modules      F1 / Start : outils de test      F4 / clic stick droit : caméra libre"
+const GAME_HELP := "Spécial bras : C / A      Tab / Back : modules      F1 / Start : outils      F4 : caméra libre"
 const CAMERA_HELP := "CAMÉRA LIBRE      ZQSD : bouger      souris : regarder      E / A : monter / descendre      Maj : vite      molette : vitesse      F4 ou Échap : quitter"
 
 @export var player: Player

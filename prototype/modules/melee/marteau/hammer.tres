@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Marteau"
-description = "Frappe devant le robot ; maintenir pour charger une attaque en zone autour de soi."
+description = "Frappe devant le robot ; maintenir pour charger une attaque en zone. Toucher des ennemis remplit la jauge du spécial : le marteau grossit et renforce cinq attaques."
 type = 0
 scene = ExtResource("2")
 is_default = false

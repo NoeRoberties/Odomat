@@ -37,6 +37,12 @@ func is_dashing() -> bool:
 	return _elapsed < duration
 
 
+func get_remaining_duration() -> float:
+	if not is_dashing():
+		return 0.0
+	return maxf(duration - _elapsed, 0.0)
+
+
 func is_in_perfect_window() -> bool:
 	return _elapsed <= perfect_window
 

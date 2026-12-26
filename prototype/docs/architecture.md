@@ -18,10 +18,11 @@
 ## Comment un coup circule
 
 1. L'attaquant appelle `hitbox.activate(durée)`.
-2. La `Hitbox` touche une seule fois chaque `Hurtbox` présente et lui transmet un `Hit` (dégâts, recul, direction, `is_heavy`).
-3. Le propriétaire de la `Hurtbox` écoute `hit_received` et décide de l'effet.
+2. La `Hitbox` touche une seule fois chaque `Hurtbox` présente et lui transmet un `Hit` (dégâts, recul, vitesse de lancement verticale optionnelle, direction, `is_heavy`).
+3. Le propriétaire de la `Hurtbox` écoute `hit_received` et décide de l'effet. `Enemy` applique le lancement dans sa physique ; les autres destinataires l'ignorent s'ils ne le gèrent pas.
 
 Une hitbox n'inflige donc jamais de dégâts elle-même. Un élément d'énigme peut réagir aux coups avec une simple `Hurtbox`.
+La vitesse de lancement vaut 0 par défaut et ne nécessite pas de couche de collision supplémentaire.
 
 ## Couches de collision
 
@@ -36,6 +37,13 @@ Une hitbox n'inflige donc jamais de dégâts elle-même. Un élément d'énigme 
 
 Hitbox du joueur : couche 0, masque `hittable`. Hitbox ennemie : couche 0, masque `player_hurtbox`.
 
+## Attaques spéciales des bras
+
+- Chaque instance de `ArmModule` garde sa propre jauge ; ses hitboxes enfant la remplissent lorsqu'elles touchent un `Enemy`. Les attaques sans hitbox enfant peuvent signaler une touche avec `register_special_hit()`.
+- Quand la jauge est pleine, une commande dédiée appelle `_activate_special()` sur le module équipé. La jauge et son remplissage sont communs ; chaque module décide de l'effet et de sa durée.
+- Commandes clavier AZERTY par défaut : `C` pour le bras droit, `A` pour le bras gauche.
+- Le marteau utilise son spécial pour agrandir son modèle provisoire et renforcer cinq attaques lancées (y compris une attaque qui manque), avec des multiplicateurs réglables de dégâts, de portée et de vitesse d'attaque.
+
 ## Dash, esquive parfaite et riposte
 
 - Le dash (`player/dash.gd`) a 2 charges et rend intouchable pendant sa durée.
@@ -44,6 +52,7 @@ Hitbox du joueur : couche 0, masque `hittable`. Hitbox ennemie : couche 0, masqu
 - Les charges et la riposte s'affichent au-dessus du robot (`ui/dash_indicator.gd`). La traînée se règle sur le nœud `DashTrail` de `player.tscn`.
 - Le joueur n'a pas de PV : un coup le repousse et émet `player.hit_taken(hit)`.
 - Un dash coûte 1 charge et l'attaque dashée dépense la seconde, soit 2 au total.
+- La ruée du marteau combine attaque et dash : le dash fournit le déplacement, tandis que le module tourne avec une hitbox radiale pendant le temps restant.
 
 ## Repères
 

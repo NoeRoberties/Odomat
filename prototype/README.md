@@ -20,6 +20,7 @@ Après un clone, ouvrir l'éditeur une première fois (ou lancer `godot --headle
 | Se déplacer | ZQSD | Stick gauche |
 | Dash | Maj | A |
 | Bras droit / bras gauche | Clic gauche / clic droit | X / Y |
+| Spécial bras droit / bras gauche | C / A | — |
 | Jambes / core | Espace / R | B / LB |
 | Interagir | E | RB |
 | Changer de modules | Tab | Back |

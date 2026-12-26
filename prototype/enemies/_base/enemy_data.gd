@@ -8,6 +8,8 @@ extends Resource
 @export var max_health := 50
 ## 0 = insensible au recul, 1 = recul normal.
 @export_range(0.0, 2.0, 0.05) var knockback_factor := 1.0
+## 0 = insensible au lancement vertical, 1 = vitesse normale.
+@export_range(0.0, 2.0, 0.05) var launch_factor := 1.0
 ## Secondes avant réapparition. Négatif = ne réapparaît pas.
 @export var respawn_delay := 2.0
 

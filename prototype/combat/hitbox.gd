@@ -7,6 +7,8 @@ signal hit_landed(hurtbox: Hurtbox, hit: Hit)
 
 @export var damage := 10
 @export var knockback := 4.0
+## Vitesse ascendante transmise aux cibles compatibles, en m/s.
+@export_range(0.0, 20.0, 0.5) var launch_velocity := 0.0
 @export var is_heavy := false
 
 ## Auteur du coup, transmis à la cible.
@@ -55,6 +57,7 @@ func _strike(hurtbox: Hurtbox) -> void:
 	var hit := Hit.new()
 	hit.damage = damage
 	hit.knockback = knockback
+	hit.launch_velocity = launch_velocity
 	hit.is_heavy = is_heavy
 	hit.source = source
 	var origin := (source as Node3D).global_position if source is Node3D else global_position

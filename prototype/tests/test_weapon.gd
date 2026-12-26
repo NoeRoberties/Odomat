@@ -14,3 +14,7 @@ func _on_pressed() -> void:
 
 func _on_released(_held_time: float) -> void:
 	calls.append("released")
+
+
+func _on_special_pressed() -> void:
+	calls.append("special_pressed")
