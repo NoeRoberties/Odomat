@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ModuleData" format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modules/sword/sword.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Bras épée"
+description = "Une lame qui frappe au corps à corps. Appui : un swoosh, le 5e enchaîné est plus puissant. Pendant un dash : un long swoosh sur toute la ruée. Maintenir puis relâcher : 3 énormes swoosh devant soi."
+type = 0
+scene = ExtResource("2")

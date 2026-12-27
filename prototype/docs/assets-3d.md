@@ -8,6 +8,7 @@
 | --- | --- |
 | Mannequins | Blender, `assets/blender/dummies.blend` |
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
+| Bras épée | `robot_arm.glb` et une lame improvisée, assemblés par script : **pas encore de source `.blend`**. Pour le retoucher, l'importer dans Blender |
 | Décor, borne et PNJ | Primitives Godot |
 
 ## De Blender à Godot
@@ -60,4 +61,4 @@ Il n'y a ni squelette ni `AnimationPlayer` : le robot est fait de pièces rigide
 Pour qu'un nouveau modèle s'anime, garder ces noms d'objets dans le `.glb`, avec l'origine de chaque pièce sur son articulation :
 
 - **jambes :** `RightThigh` > `RightShin` > `RightFoot`, avec `RightKneeCap` (facultatif) sous `RightThigh`, et pareil avec `Left` ;
-- **bras :** un objet dont le nom finit par `Forearm`, facultatif. Sans lui, le bras se balance d'un bloc.
+- **bras :** un objet dont le nom finit par `Forearm`, facultatif. Sans lui, le bras se balance d'un bloc. Le bras épée a aussi besoin de `RightUpperArm` et de `Blade`, dont l'origine est à la base de la lame : elle se déploie vers `-Y`.

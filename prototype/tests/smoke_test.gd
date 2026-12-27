@@ -16,6 +16,7 @@ func _ready() -> void:
 	await _frames(20)
 	await _test_player()
 	await _test_modules()
+	await _test_sword()
 	await _test_dummy()
 	await _test_attacking_dummy()
 	await _test_npc()
@@ -116,6 +117,114 @@ func _test_arm_mirror() -> void:
 	_check(hitbox.position.is_equal_approx(Vector3(0.3, 0.0, -1.0)) and hitbox.basis.determinant() > 0.0,
 		"la hitbox passe de l'autre côté, sans échelle négative")
 	arm.queue_free()
+
+
+func _test_sword() -> void:
+	var data := load("res://modules/sword/sword.tres") as ModuleData
+	var dummies: Array[Enemy] = []
+	for index in 3:
+		dummies.append(_hub.get_node("Zones/Training/Dummy%d" % (index + 1)))
+	var first := dummies[0]
+	var action := &"module_right_arm"
+	DevTools.ai_frozen = true
+	_player.loadout.equip(data, ModuleData.Slot.RIGHT_ARM)
+	_player.loadout.equip(data, ModuleData.Slot.LEFT_ARM)
+
+	# Entre deux mannequins, écartés de 3 m.
+	await _face(Vector3.FORWARD, first.global_position + Vector3(1.5, 0.0, 0.6))
+	await _press(action)
+	await _frames(20)
+	_check(first.health.current == 90 and dummies[1].health.current == 90, "un swoosh touche plusieurs ennemis")
+	await _press(&"module_left_arm")
+	await _frames(20)
+	_check(first.health.current == 80, "l'épée fonctionne aussi à gauche")
+
+	# Hors de portée d'un coup normal, mais pas du coup puissant.
+	await _reset_dummies(dummies)
+	await _face(Vector3.FORWARD, first.global_position + Vector3(0.0, 0.0, 2.8))
+	for index in 4:
+		await _press(action)
+		await _frames(12)
+	_check(first.health.current == 100, "les 4 premiers coups ont une portée normale")
+	await _press(action)
+	await _frames(20)
+	_check(first.health.current == 75, "le 5e coup est plus puissant et plus large")
+	await _frames(40)
+	for index in 5:
+		await _press(action)
+		await _frames(50)
+	_check(first.health.current == 75, "des coups trop lents ne s'enchaînent pas")
+
+	# Ruée à travers deux mannequins, avec un appui tardif.
+	await _reset_dummies(dummies)
+	_player.dash.reset()
+	await _face(Vector3.RIGHT, first.global_position + Vector3(-1.2, 0.0, 1.0))
+	_player.start_dash()
+	await _frames(6)
+	await _press(action)
+	await _frames(30)
+	_check(first.health.current == 85, "la ruée blesse une fois, même derrière le robot")
+	_check(dummies[1].health.current == 85, "la ruée blesse tous les ennemis du trajet")
+	_check(_player.dash.charges == 0, "la ruée dépense la seconde charge")
+
+	await _reset_dummies(dummies)
+	_player.dash.reset()
+	await _face(Vector3.RIGHT, first.global_position + Vector3(-1.2, 0.0, 0.0))
+	_player.start_dash()
+	await _press(action)
+	await _frames(20)
+	_check(_player.global_position.x > first.global_position.x, "la ruée traverse les ennemis")
+	_check(_player.get_collision_mask_value(3), "après la ruée, les ennemis bloquent de nouveau")
+
+	# Attaque spéciale : les 3 mannequins sont alignés.
+	await _reset_dummies(dummies)
+	await _face(Vector3.RIGHT, first.global_position + Vector3(-3.5, 0.0, 0.0))
+	await _hold(action, 50)
+	await _frames(80)
+	for dummy in dummies:
+		_check(dummy.health.current == 40, "les 3 swoosh de l'attaque spéciale touchent %s" % dummy.name)
+
+	# Retirer le bras pendant la charge ne lance rien.
+	await _reset_dummies(dummies)
+	Input.action_press(action)
+	_send_press(action)
+	await _frames(50)
+	for slot: ModuleData.Slot in [ModuleData.Slot.RIGHT_ARM, ModuleData.Slot.LEFT_ARM]:
+		_player.loadout.equip(ModuleCatalog.default_for(slot), slot)
+	Input.action_release(action)
+	await _frames(60)
+	_check(first.health.current == 100, "retirer l'épée annule l'attaque spéciale")
+	await _reset_dummies(dummies)
+	DevTools.ai_frozen = false
+	_player.respawn()
+	await _frames(10)
+
+
+func _face(direction: Vector3, from: Vector3) -> void:
+	_player.global_position = from
+	_player.velocity = Vector3.ZERO
+	_player.facing_direction = direction
+	await _frames(20)
+
+
+func _reset_dummies(dummies: Array[Enemy]) -> void:
+	for dummy in dummies:
+		dummy.reset()
+	await _frames(3)
+
+
+func _hold(action: StringName, frames: int) -> void:
+	Input.action_press(action)
+	_send_press(action)
+	await _frames(frames)
+	Input.action_release(action)
+
+
+func _send_press(action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
 
 
 func _test_dummy() -> void:
