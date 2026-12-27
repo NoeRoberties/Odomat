@@ -34,6 +34,17 @@ func _on_released(_held_time: float) -> void:
 	pass
 
 
+## Touche du core (R / LB), transmise après lui aux autres modules.
+## Renvoyer true pour prendre en charge l'appui : les modules suivants sont ignorés.
+func _on_special_pressed() -> bool:
+	return false
+
+
+## La touche du core est relâchée, si ce module avait pris en charge l'appui.
+func _on_special_released() -> void:
+	pass
+
+
 ## Appelé à chaque frame physique pour l'animation de marche. Purement visuel.
 func _animate_walk(_gait: Gait) -> void:
 	pass

@@ -8,6 +8,8 @@ signal hit_landed(hurtbox: Hurtbox, hit: Hit)
 @export var damage := 10
 @export var knockback := 4.0
 @export var is_heavy := false
+## Repousse depuis le centre de la zone, et non depuis l'auteur du coup.
+@export var push_from_center := false
 
 ## Auteur du coup, transmis à la cible.
 var source: Node = null
@@ -57,7 +59,7 @@ func _strike(hurtbox: Hurtbox) -> void:
 	hit.knockback = knockback
 	hit.is_heavy = is_heavy
 	hit.source = source
-	var origin := (source as Node3D).global_position if source is Node3D else global_position
+	var origin := (source as Node3D).global_position if source is Node3D and not push_from_center else global_position
 	var offset := hurtbox.global_position - origin
 	offset.y = 0.0
 	hit.direction = offset.normalized()

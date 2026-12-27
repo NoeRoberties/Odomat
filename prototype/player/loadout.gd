@@ -16,6 +16,8 @@ const ACTIONS := {
 
 var _modules: Dictionary[ModuleData.Slot, Module] = {}
 var _held_times: Dictionary[ModuleData.Slot, float] = {}
+## Module qui a pris en charge l'appui en cours sur la touche du core.
+var _special_module: Module = null
 
 
 func _ready() -> void:
@@ -48,6 +50,8 @@ func unequip(slot: ModuleData.Slot) -> void:
 	if module == null:
 		return
 	_release(slot)
+	if module == _special_module:
+		_special_module = null
 	module._on_unequipped()
 	_modules.erase(slot)
 	module.queue_free()
@@ -64,6 +68,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(ACTIONS[slot]) and get_module(slot) != null:
 			_held_times[slot] = 0.0
 			get_module(slot)._on_pressed()
+	if event.is_action_pressed(ACTIONS[ModuleData.Slot.CORE]):
+		_trigger_special()
 
 
 func _physics_process(delta: float) -> void:
@@ -74,6 +80,18 @@ func _physics_process(delta: float) -> void:
 			continue
 		_held_times[slot] += delta
 		get_module(slot)._on_held(_held_times[slot], delta)
+	if _special_module != null and (DevTools.free_camera or not Input.is_action_pressed(ACTIONS[ModuleData.Slot.CORE])):
+		var module := _special_module
+		_special_module = null
+		module._on_special_released()
+
+
+## Un seul module répond : avec deux bras identiques, le second sert pendant la recharge du premier.
+func _trigger_special() -> void:
+	for slot: ModuleData.Slot in ACTIONS:
+		if slot != ModuleData.Slot.CORE and get_module(slot) != null and get_module(slot)._on_special_pressed():
+			_special_module = get_module(slot)
+			return
 
 
 func _release(slot: ModuleData.Slot) -> void:

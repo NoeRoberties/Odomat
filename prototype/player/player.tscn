@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://player/dash.gd" id="4"]
 [ext_resource type="Script" path="res://player/loadout.gd" id="5"]
 [ext_resource type="Script" path="res://combat/hurtbox.gd" id="6"]
+[ext_resource type="Script" path="res://player/ground_aim.gd" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.4
@@ -27,6 +28,10 @@ shape = SubResource("body")
 
 [node name="DashTrail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("3")
+player = NodePath("..")
+
+[node name="GroundAim" type="MeshInstance3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("7")
 player = NodePath("..")
 
 [node name="Dash" type="Node" parent="."]

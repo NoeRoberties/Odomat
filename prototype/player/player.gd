@@ -17,7 +17,7 @@ signal interactable_changed(interactable: Interactable)
 ## Durée pendant laquelle une riposte reste disponible après une esquive parfaite.
 @export var riposte_duration := 1.2
 
-## Direction dans laquelle agit le robot : la dernière direction de déplacement.
+## Direction dans laquelle agit le robot : vers la souris ou le stick droit.
 var facing_direction := Vector3.FORWARD
 var riposte_time_left := 0.0
 var focused_interactable: Interactable = null
@@ -29,6 +29,7 @@ var _spawn_transform: Transform3D
 
 @onready var dash: Dash = $Dash
 @onready var loadout: Loadout = $Loadout
+@onready var ground_aim: GroundAim = $GroundAim
 @onready var _robot: Robot = $Robot
 @onready var _interaction_area: Area3D = $InteractionArea
 ## Reste au point de départ du dash : quitter la zone d'un coup au dernier moment
@@ -116,9 +117,11 @@ func _update_velocity(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 
 
-## Le robot se tourne vers sa direction de déplacement, ou de dash.
+## Le robot regarde toujours là où vise le joueur, même en marchant ou en dashant ailleurs.
 func _update_facing(delta: float) -> void:
-	var target := dash.direction if dash.is_dashing() else get_move_direction()
+	var target := ground_aim.get_look_direction()
+	if target.is_zero_approx() and ground_aim.follows_movement():
+		target = dash.direction if dash.is_dashing() else get_move_direction()
 	if target.length() > 0.1:
 		facing_direction = target.normalized()
 	var angle := atan2(-facing_direction.x, -facing_direction.z)

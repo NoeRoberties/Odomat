@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/explosives/rocket.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/explosive_rocket.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modules/explosives/explosion.tscn" id="3"]
+
+[sub_resource type="SphereShape3D" id="contact"]
+radius = 0.18
+
+[node name="Rocket" type="Area3D"]
+collision_layer = 0
+collision_mask = 17
+script = ExtResource("1")
+explosion_scene = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("contact")
+
+[node name="Model" parent="." instance=ExtResource("2")]

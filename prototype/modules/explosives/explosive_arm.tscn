@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/explosives/explosive_arm.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/explosive_arm.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modules/explosives/rocket.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://modules/explosives/bomb.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://modules/explosives/explosion.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://modules/explosives/rocket_rain.tscn" id="6"]
+[ext_resource type="Script" path="res://modules/explosives/bomb_curve.gd" id="7"]
+
+[node name="ExplosiveArm" type="Node3D"]
+script = ExtResource("1")
+rocket_scene = ExtResource("3")
+bomb_scene = ExtResource("4")
+explosion_scene = ExtResource("5")
+rain_scene = ExtResource("6")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -0.18, -0.5)
+
+[node name="BombCurve" type="MeshInstance3D" parent="."]
+script = ExtResource("7")

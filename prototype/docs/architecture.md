@@ -5,8 +5,8 @@
 | Dossier | Contenu |
 | --- | --- |
 | `hub/` | Scène principale `hub.tscn` et zones colorées au sol |
-| `player/` | Déplacement, dash et sa traînée, caméra (suivi et mode libre), équipement (`loadout.gd`), corps du robot (`robot/`) |
-| `modules/` | `_base/` (classes communes), `default/` (3 modules sans effet, celui des bras sert aux deux côtés) |
+| `player/` | Déplacement, dash et sa traînée, caméra (suivi et mode libre), visée à la souris ou au stick droit (`ground_aim.gd`), équipement (`loadout.gd`), corps du robot (`robot/`) |
+| `modules/` | `_base/` (classes communes), `default/` (3 modules sans effet, celui des bras sert aux deux côtés), `explosives/` (bras à explosifs) |
 | `combat/` | Coups, hitbox et hurtbox, partagés par le joueur et les ennemis ; PV des ennemis |
 | `enemies/` | `_base/` et `dummy/` (mannequin passif, mannequin attaquant) |
 | `npcs/`, `interactables/`, `puzzles/` | PNJ, éléments interactifs, énigmes |
@@ -45,7 +45,21 @@ Hitbox du joueur : couche 0, masque `hittable`. Hitbox ennemie : couche 0, masqu
 - Le joueur n'a pas de PV : un coup le repousse et émet `player.hit_taken(hit)`.
 - Un dash coûte 1 charge et l'attaque dashée dépense la seconde, soit 2 au total.
 
+## Bras à explosifs
+
+| Commande | Effet |
+| --- | --- |
+| Appui bref | Roquette tout droit, qui explose au contact d'un ennemi ou d'un mur |
+| Maintien, puis relâchement | Zone visée au sol et trajectoire en pointillés, puis bombe en cloche : rayon et dégâts plus élevés |
+| Appui pendant un dash | Explosion autour du robot, qui repousse ; dépense la seconde charge de dash |
+| R / LB, maintien puis relâchement | Zone rectangulaire affichée devant le robot, qui suit la visée ; la pluie de roquettes part au relâchement, puis se recharge |
+
+Toutes ces attaques utilisent `explosion.tscn`, une `Hitbox` sphérique qui repousse depuis son centre (`push_from_center`). Les réglages sont sur la racine de `explosive_arm.tscn`, `rocket.tscn`, `bomb.tscn` et `rocket_rain.tscn`. Les roquettes du bac de l'épaule disparaissent pendant la recharge de la pluie.
+
+La touche R / LB va d'abord au core, puis à l'attaque spéciale du premier module disponible.
+
 ## Repères
 
 - 1 unité = 1 mètre = 1 carreau au sol. L'avant du robot est `-Z`.
-- Il n'y a pas de visée : le robot regarde où il marche, et `player.facing_direction` donne cette direction.
+- Le robot regarde toujours vers la souris, même s'il marche ou dashe ailleurs : `player.facing_direction` donne cette direction. À la manette, il regarde vers le stick droit ou, s'il est relâché, là où il marche. Le calcul est dans `player/ground_aim.gd`.
+- Un dash suit les touches de déplacement ; sans elles, il part vers la souris.

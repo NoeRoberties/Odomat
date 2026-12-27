@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ModuleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modules/explosives/explosive_arm.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Bras à explosifs"
+description = "Appui : roquette. Maintien : viser une zone et y lancer une bombe. Pendant un dash : explosion qui repousse. R / LB : maintenir pour voir la zone, relâcher pour lancer une pluie de roquettes."
+type = 0
+scene = ExtResource("2")

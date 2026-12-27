@@ -20,6 +20,8 @@ Hériter de la bonne base et surcharger seulement les fonctions utiles :
 | `_on_pressed()` | Bouton enfoncé |
 | `_on_held(held_time, delta)` | Chaque frame physique tant que le bouton est maintenu |
 | `_on_released(held_time)` | Bouton relâché, ou module retiré pendant l'appui |
+| `_on_special_pressed()` | Touche du core (R / LB), après le core : renvoyer `true` pour prendre en charge l'appui |
+| `_on_special_released()` | Touche du core relâchée, si le module avait pris en charge l'appui |
 | `_animate_walk(gait)` | Chaque frame physique, pour une animation de marche sur mesure |
 
 Ne pas lire `Input` dans un module : `Loadout` transmet déjà le bon bouton. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player`, `data` et `slot` (emplacement où le module est monté) sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
@@ -78,11 +80,12 @@ Clic droit dans le dossier → *Nouvelle ressource* → `ModuleData` :
 
 | Appel | Effet |
 | --- | --- |
-| `player.facing_direction` | Direction dans laquelle regarde le robot : c'est celle des attaques |
+| `player.facing_direction` | Direction visée par le joueur (souris ou stick droit) : c'est celle des attaques |
 | `player.get_move_direction()` | Direction de déplacement demandée |
 | `player.dash.is_dashing()` | Dash en cours ? |
 | `player.dash.try_dash_attack()` | Dépense la seconde charge ; `true` si l'attaque dashée est permise |
 | `player.consume_riposte()` | Dépense la riposte ; `true` si elle était prête |
+| `player.ground_aim.start(rayon, portée)` | Affiche une zone au sol, placée à la souris ou au stick droit ; lire `target`, puis appeler `stop()` |
 | `player.apply_knockback(vecteur)` | Pousse le joueur (recul d'une arme, propulsion) |
 
 ## Vérifier

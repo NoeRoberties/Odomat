@@ -18,6 +18,7 @@ Après un clone, ouvrir l'éditeur une première fois (ou lancer `godot --headle
 | Action | Clavier + souris (AZERTY) | Manette (Xbox) |
 | --- | --- | --- |
 | Se déplacer | ZQSD | Stick gauche |
+| Viser | Souris | Stick droit |
 | Dash | Maj | A |
 | Bras droit / bras gauche | Clic gauche / clic droit | X / Y |
 | Jambes / core | Espace / R | B / LB |

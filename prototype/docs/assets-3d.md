@@ -8,6 +8,7 @@
 | --- | --- |
 | Mannequins | Blender, `assets/blender/dummies.blend` |
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
+| Bras à explosifs, roquette, bombe | Blender, `assets/blender/explosives.blend`, improvisés à partir du robot |
 | Décor, borne et PNJ | Primitives Godot |
 
 ## De Blender à Godot

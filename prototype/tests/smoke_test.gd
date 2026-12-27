@@ -13,11 +13,14 @@ func _ready() -> void:
 	add_child(_hub)
 	_player = _hub.get_node("Player")
 	_player.hit_taken.connect(func(_hit: Hit) -> void: _hits_taken += 1)
+	_use_gamepad()
 	await _frames(20)
 	await _test_player()
+	await _test_look()
 	await _test_modules()
 	await _test_dummy()
 	await _test_attacking_dummy()
+	await _test_explosive_arm()
 	await _test_npc()
 	await _test_module_menu()
 	await _test_free_camera()
@@ -34,7 +37,7 @@ func _test_player() -> void:
 	Input.action_release("move_right")
 	_check(_player.global_position.x > start.x + 1.0, "le joueur se déplace")
 	var forward := -(_player.get_node("Robot") as Node3D).global_basis.z
-	_check(forward.dot(Vector3.RIGHT) > 0.95, "le robot regarde où il marche")
+	_check(forward.dot(Vector3.RIGHT) > 0.95, "à la manette, le robot regarde où il marche")
 	await _frames(60)
 	_check(_is_standing(), "les jambes se reposent à l'arrêt")
 	Input.action_press("move_down")
@@ -58,6 +61,58 @@ func _test_player() -> void:
 	await _frames(130)
 	_check(_player.dash.charges == 2, "les charges reviennent")
 	_check(not trail.is_showing(), "la traînée disparaît")
+
+
+func _test_look() -> void:
+	var robot := _player.get_node("Robot") as Node3D
+	_player.respawn()
+	await _frames(60)
+	_move_mouse(_player.global_position + Vector3(-4.0, 0.85, 0.0))
+	await _frames(40)
+	_check(_player.facing_direction.dot(Vector3.LEFT) > 0.99 and -robot.global_basis.z.x < -0.95, "le robot se tourne vers la souris")
+	Input.action_press("move_right")
+	await _frames(10)
+	_check(_player.velocity.x > 1.0 and _player.facing_direction.x < -0.9, "il vise la souris même en marchant à l'opposé")
+	_player.start_dash()
+	await _frames(3)
+	_check(_player.dash.direction.x > 0.9 and _player.facing_direction.x < -0.9, "le dash suit les touches, pas la souris")
+	Input.action_release("move_right")
+	await _frames(100)
+	_move_mouse(_player.global_position + Vector3(0.0, 0.85, 3.0))
+	await _frames(2)
+	_player.start_dash()
+	_check(_player.dash.direction.z > 0.95, "sans déplacement, le dash part vers la souris")
+	_use_gamepad()
+	await _frames(100)
+
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_RIGHT_Y
+	stick.axis_value = -1.0
+	Input.parse_input_event(stick)
+	Input.action_press("move_right")
+	await _frames(5)
+	_check(_player.facing_direction.z < -0.95, "à la manette, le stick droit oriente le robot")
+	Input.action_release("move_right")
+	stick.axis_value = 0.0
+	Input.parse_input_event(stick)
+	await _frames(100)
+	_player.respawn()
+
+
+## Passe en mode manette : le robot ne suit plus la souris.
+func _use_gamepad() -> void:
+	var button := InputEventJoypadButton.new()
+	button.button_index = JOY_BUTTON_MISC1
+	Input.parse_input_event(button)
+
+
+## Place la souris sur un point du monde.
+func _move_mouse(point: Vector3) -> void:
+	var mouse := InputEventMouseMotion.new()
+	# Un événement brut s'exprime en pixels de la fenêtre.
+	mouse.position = get_window().get_final_transform() * get_viewport().get_camera_3d().unproject_position(point)
+	mouse.global_position = mouse.position
+	Input.parse_input_event(mouse)
 
 
 func _is_standing() -> bool:
@@ -173,6 +228,119 @@ func _test_attacking_dummy() -> void:
 	_check(_player.consume_riposte() and not _player.consume_riposte(), "la riposte sert une seule fois")
 
 
+func _test_explosive_arm() -> void:
+	var slot := ModuleData.Slot.LEFT_ARM
+	DevTools.ai_frozen = true
+	DevTools.reset_enemies()
+	_player.loadout.equip(load("res://modules/explosives/explosive_arm.tres") as ModuleData, slot)
+	var arm := _player.loadout.get_module(slot)
+	var dummy := _hub.get_node("Zones/Training/Dummy1") as Enemy
+	var other := _hub.get_node("Zones/Training/Dummy3") as Enemy
+	await _place_facing(dummy, 4.0)
+	other.global_position = dummy.global_position + Vector3(0.0, 0.0, 1.5)
+
+	await _press("module_left_arm")
+	await _frames(40)
+	_check(dummy.health.current == 80 and other.health.current == 80, "la roquette explose et touche une zone")
+
+	# Visée au stick droit : la zone part de 5 m devant et recule vers le joueur.
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_RIGHT_X
+	stick.axis_value = -1.0
+	await _send("module_left_arm", true)
+	await _frames(5)
+	_check(not _player.ground_aim.is_aiming(), "un appui bref ne vise pas")
+	Input.parse_input_event(stick)
+	await _frames(15)
+	_check(_player.ground_aim.is_aiming(), "le maintien affiche la zone visée")
+	var before := _player.ground_aim.target
+	await _frames(3)
+	_check(_player.ground_aim.target.x < before.x - 0.3, "le stick droit déplace la zone")
+	stick.axis_value = 0.0
+	Input.parse_input_event(stick)
+	await _frames(2)
+	_player.ground_aim._offset = Vector3(30.0, 0.0, 0.0)
+	await _frames(2)
+	_check(is_equal_approx(_player.ground_aim.target.distance_to(_player.global_position), 10.0), "la zone reste à portée")
+	_move_mouse(dummy.global_position)
+	await _frames(3)
+	_check(_player.ground_aim.target.distance_to(dummy.global_position) < 0.3, "la souris place la zone")
+	var curve := arm.get_node("BombCurve") as BombCurve
+	var bounds := curve.get_aabb()
+	_check(curve.is_visible_in_tree() and bounds.end.y > 3.0
+		and absf(bounds.end.x - _player.ground_aim.target.x) < 0.5, "la trajectoire va jusqu'à la zone")
+	await _send("module_left_arm", false)
+	_check(not _player.ground_aim.is_aiming(), "relâcher termine la visée")
+	_check(not curve.visible, "la trajectoire disparaît")
+	_check(dummy.health.current == 80, "la bombe met du temps à arriver")
+	await _frames(50)
+	_check(dummy.health.current == 35, "la bombe fait plus de dégâts que la roquette")
+	other.health.reset()
+	other.global_position = _player.global_position + Vector3(0.0, 0.0, 4.0)
+	_move_mouse(other.global_position + Vector3.UP * 0.85)
+	await _frames(30)
+	await _press("module_left_arm")
+	await _frames(40)
+	_check(other.health.current == 80, "la roquette part vers la souris")
+	_use_gamepad()
+
+	# Explosion dashée : dégâts tout autour, seconde charge dépensée, pas de roquette.
+	DevTools.reset_enemies()
+	await _place_facing(dummy, 1.6)
+	_player.dash.reset()
+	var pushed: Array[Hit] = []
+	var record := func(hit: Hit) -> void: pushed.append(hit)
+	dummy.hit_taken.connect(record)
+	_player.dash.try_start(Vector3.LEFT)
+	await _press("module_left_arm")
+	await _frames(40)
+	dummy.hit_taken.disconnect(record)
+	_check(pushed.size() == 1 and pushed[0].damage == 25 and _player.dash.charges <= 1, "l'attaque dashée explose au corps à corps")
+	_check(pushed.size() == 1 and pushed[0].direction.x > 0.9 and pushed[0].knockback == 18.0, "elle repousse les ennemis")
+
+	# Pluie : touche du core, zone devant le robot.
+	DevTools.reset_enemies()
+	# Au centre du hub : à gauche du mannequin, il y a un mur.
+	dummy.global_position = Vector3(5.5, 0.0, 3.0)
+	await _place_facing(dummy, 5.5)
+	await _send("module_core", true)
+	await _frames(60)
+	var zones := get_children().filter(func(node: Node) -> bool: return node is RocketRain)
+	_check(zones.size() == 1 and dummy.health.current == 100 and arm.rain_cooldown_left == 0.0,
+		"maintenir la touche du core affiche la zone sans tirer")
+	_check(zones.size() == 1 and zones[0].global_position.distance_to(dummy.global_position) < 0.2, "la zone est devant le robot")
+	_player.facing_direction = Vector3.BACK
+	await _frames(3)
+	_check(zones.size() == 1 and zones[0].global_position.z > _player.global_position.z + 5.0, "la zone suit la visée")
+	_player.facing_direction = Vector3.RIGHT
+	await _frames(3)
+	await _send("module_core", false)
+	_check(arm.rain_cooldown_left > 0.0, "relâcher lance la pluie de roquettes")
+	await _frames(140)
+	_check(dummy.health.current < 100, "la pluie touche la zone devant le robot")
+	_check(_hub.get_parent().find_children("*", "RocketRain", false, false).is_empty(), "la pluie se termine")
+	_check(not arm._on_special_pressed(), "la pluie se recharge")
+	arm.rain_cooldown_left = 0.0
+	await _send("module_core", true)
+	_player.loadout.equip(ModuleCatalog.default_for(slot), slot)
+	await _frames(3)
+	_check(not get_children().any(func(node: Node) -> bool: return node is RocketRain), "retirer le bras annule la zone")
+	await _send("module_core", false)
+
+	_player.loadout.equip(ModuleCatalog.default_for(slot), slot)
+	DevTools.ai_frozen = false
+	DevTools.reset_enemies()
+	_player.respawn()
+
+
+## Place le joueur à gauche d'un ennemi, tourné vers lui.
+func _place_facing(enemy: Enemy, distance: float) -> void:
+	_player.velocity = Vector3.ZERO
+	_player.global_position = enemy.global_position + Vector3.LEFT * distance
+	_player.facing_direction = Vector3.RIGHT
+	await _frames(40)
+
+
 func _test_npc() -> void:
 	var npc := _hub.get_node("Zones/Npcs/ExampleNpc") as Npc
 	var box := _hub.get_node("DialogueBox") as CanvasLayer
@@ -234,12 +402,16 @@ func _until_strike(hitbox: Hitbox) -> void:
 
 
 func _press(action: StringName) -> void:
-	for pressed: bool in [true, false]:
-		var event := InputEventAction.new()
-		event.action = action
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await _frames(3)
+	await _send(action, true)
+	await _send(action, false)
+
+
+func _send(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	await _frames(3)
 
 
 func _frames(count: int) -> void:
