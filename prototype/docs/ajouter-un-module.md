@@ -20,6 +20,7 @@ Hériter de la bonne base et surcharger seulement les fonctions utiles :
 | `_on_pressed()` | Bouton enfoncé |
 | `_on_held(held_time, delta)` | Chaque frame physique tant que le bouton est maintenu |
 | `_on_released(held_time)` | Bouton relâché, ou module retiré pendant l'appui |
+| `get_gauge()` | Renvoyer une valeur de 0 à 1 pour afficher une jauge au-dessus du robot |
 | `_animate_walk(gait)` | Chaque frame physique, pour une animation de marche sur mesure |
 
 Ne pas lire `Input` dans un module : `Loadout` transmet déjà le bon bouton. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player`, `data` et `slot` (emplacement où le module est monté) sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
@@ -83,6 +84,8 @@ Clic droit dans le dossier → *Nouvelle ressource* → `ModuleData` :
 | `player.dash.is_dashing()` | Dash en cours ? |
 | `player.dash.try_dash_attack()` | Dépense la seconde charge ; `true` si l'attaque dashée est permise |
 | `player.consume_riposte()` | Dépense la riposte ; `true` si elle était prête |
+| `player.speed_bonus` | Vitesse ajoutée à `move_speed` ; la remettre à 0 dans `_on_unequipped()` |
+| `player.loadout.robot.is_rolling` | `true` pour un module à roues : ni pas ni rebond ; le remettre à `false` au retrait |
 | `player.apply_knockback(vecteur)` | Pousse le joueur (recul d'une arme, propulsion) |
 
 ## Vérifier

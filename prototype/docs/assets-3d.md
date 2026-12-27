@@ -8,6 +8,7 @@
 | --- | --- |
 | Mannequins | Blender, `assets/blender/dummies.blend` |
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
+| Monocycle | Improvisé, `.glb` généré par script : **pas encore de source `.blend`**. Pour le retoucher, l'importer dans Blender |
 | Décor, borne et PNJ | Primitives Godot |
 
 ## De Blender à Godot
@@ -60,4 +61,5 @@ Il n'y a ni squelette ni `AnimationPlayer` : le robot est fait de pièces rigide
 Pour qu'un nouveau modèle s'anime, garder ces noms d'objets dans le `.glb`, avec l'origine de chaque pièce sur son articulation :
 
 - **jambes :** `RightThigh` > `RightShin` > `RightFoot`, avec `RightKneeCap` (facultatif) sous `RightThigh`, et pareil avec `Left` ;
+- **monocycle :** `Wheel`, avec l'origine sur l'axe ; le reste (`Frame`) ne tourne pas. Si le rayon change, reporter `wheel_radius` dans `monocycle.tscn` ;
 - **bras :** un objet dont le nom finit par `Forearm`, facultatif. Sans lui, le bras se balance d'un bloc.

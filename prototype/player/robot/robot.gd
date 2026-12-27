@@ -12,6 +12,8 @@ extends Node3D
 @export_range(0.0, 30.0, 0.5, "degrees") var dash_lean := 12.0
 
 var gait := Gait.new()
+## Mis à true par un module à roues : ni pas ni rebond, et l'inclinaison suit la vitesse.
+var is_rolling := false
 
 var _lean := Vector2.ZERO
 
@@ -38,14 +40,15 @@ func animate(world_velocity: Vector3, full_speed: float, dashing: bool, delta: f
 	var weight := 1.0 - exp(-blend_speed * delta)
 
 	# Pendant un dash, le robot glisse penché au lieu de courir sur place.
-	var target_amount := 0.0 if dashing else clampf(speed / full_speed, 0.0, 1.0)
+	var target_amount := 0.0 if dashing or is_rolling else clampf(speed / full_speed, 0.0, 1.0)
 	gait.amount = lerpf(gait.amount, target_amount, weight)
 	if speed > 0.1:
 		gait.direction = gait.direction.lerp(planar / speed, weight)
 		if not dashing:
 			gait.phase = fposmod(gait.phase + TAU * speed * delta / stride_length, TAU)
 
-	var target_lean := gait.direction * deg_to_rad(dash_lean if dashing else walk_lean * target_amount)
+	var lean_amount := speed / full_speed if is_rolling else target_amount
+	var target_lean := gait.direction * deg_to_rad(dash_lean if dashing else walk_lean * lean_amount)
 	_lean = _lean.lerp(target_lean, weight)
 	_pose.rotation = Vector3(-_lean.y, 0.0, -_lean.x)
 	_pose.position.y = -bob_height * gait.amount * sin(gait.phase) ** 2

@@ -19,6 +19,8 @@ signal interactable_changed(interactable: Interactable)
 
 ## Direction dans laquelle agit le robot : la dernière direction de déplacement.
 var facing_direction := Vector3.FORWARD
+## Vitesse ajoutée à `move_speed` par un module. Le module la remet à 0 quand il est retiré.
+var speed_bonus := 0.0
 var riposte_time_left := 0.0
 var focused_interactable: Interactable = null
 
@@ -106,8 +108,9 @@ func _update_velocity(delta: float) -> void:
 	if dash.is_dashing():
 		horizontal = dash.direction * dash.speed
 	else:
-		horizontal = horizontal.limit_length(move_speed)
-		horizontal = horizontal.move_toward(get_move_direction() * move_speed, acceleration * delta)
+		var max_speed := move_speed + speed_bonus
+		horizontal = horizontal.limit_length(max_speed)
+		horizontal = horizontal.move_toward(get_move_direction() * max_speed, acceleration * delta)
 	if _knockback.length() > 0.1:
 		horizontal = _knockback
 		_knockback = _knockback.move_toward(Vector3.ZERO, 40.0 * delta)

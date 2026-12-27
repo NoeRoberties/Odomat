@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ModuleData" format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modules/monocycle/monocycle.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Monocycle"
+description = "Monoroue permettant une accélération sur la durée. Maintenir en roulant consomme la jauge de boost ; après un moment, le robot blesse les ennemis sur son chemin."
+type = 1
+scene = ExtResource("2")

@@ -1,10 +1,13 @@
-## Charges de dash et riposte, affichées au-dessus de la tête du joueur.
+## Charges de dash, riposte et jauges des modules, affichées au-dessus de la tête du joueur.
 extends Control
 
 const PIP_SIZE := Vector2(26.0, 7.0)
 const PIP_GAP := 5.0
 const FULL_COLOR := Color(0.8, 0.5, 1.0)
 const CHARGING_COLOR := Color(0.8, 0.5, 1.0, 0.45)
+const GAUGE_HEIGHT := 5.0
+const GAUGE_GAP := 5.0
+const GAUGE_COLOR := Color(1.0, 0.75, 0.3)
 const EMPTY_COLOR := Color(0.0, 0.0, 0.0, 0.55)
 
 ## Hauteur au-dessus des pieds du robot, en mètres.
@@ -37,3 +40,17 @@ func _draw() -> void:
 		elif index == dash.charges:
 			var filled := Vector2(PIP_SIZE.x * dash.get_recharge_ratio(), PIP_SIZE.y)
 			draw_rect(Rect2(corner, filled), CHARGING_COLOR)
+	_draw_gauges(total)
+
+
+## Une barre par module qui possède une jauge, sous les charges de dash.
+func _draw_gauges(width: float) -> void:
+	var corner := Vector2(-width / 2.0, GAUGE_GAP)
+	for slot: ModuleData.Slot in ModuleData.Slot.values():
+		var module := player.loadout.get_module(slot)
+		if module == null or module.get_gauge() < 0.0:
+			continue
+		var bar := Vector2(width, GAUGE_HEIGHT)
+		draw_rect(Rect2(corner - Vector2.ONE * 1.5, bar + Vector2.ONE * 3.0), EMPTY_COLOR)
+		draw_rect(Rect2(corner, Vector2(width * module.get_gauge(), GAUGE_HEIGHT)), GAUGE_COLOR)
+		corner.y += GAUGE_HEIGHT + GAUGE_GAP

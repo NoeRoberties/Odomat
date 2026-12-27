@@ -34,6 +34,11 @@ func _on_released(_held_time: float) -> void:
 	pass
 
 
+## Jauge affichée au-dessus du robot, de 0 à 1. Négatif = pas de jauge.
+func get_gauge() -> float:
+	return -1.0
+
+
 ## Appelé à chaque frame physique pour l'animation de marche. Purement visuel.
 func _animate_walk(_gait: Gait) -> void:
 	pass

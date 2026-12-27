@@ -16,6 +16,7 @@ func _ready() -> void:
 	await _frames(20)
 	await _test_player()
 	await _test_modules()
+	await _test_monocycle()
 	await _test_dummy()
 	await _test_attacking_dummy()
 	await _test_npc()
@@ -116,6 +117,99 @@ func _test_arm_mirror() -> void:
 	_check(hitbox.position.is_equal_approx(Vector3(0.3, 0.0, -1.0)) and hitbox.basis.determinant() > 0.0,
 		"la hitbox passe de l'autre côté, sans échelle négative")
 	arm.queue_free()
+
+
+func _test_monocycle() -> void:
+	var slot := ModuleData.Slot.LEGS
+	var dummy := _hub.get_node("Zones/Training/Dummy1") as Enemy
+	var data := load("res://modules/monocycle/monocycle.tres") as ModuleData
+	_check(data in ModuleCatalog.for_slot(slot), "le monocycle est proposé pour les jambes")
+	_player.loadout.equip(data, slot)
+	var module := _player.loadout.get_module(slot)
+	DevTools.ai_frozen = true
+	_player.respawn()
+	Input.action_press("module_legs")
+	_send_press("module_legs")
+	await _frames(30)
+	_check(is_equal_approx(module.get_gauge(), 1.0), "à l'arrêt, le boost ne consomme rien")
+	Input.action_release("module_legs")
+	await _frames(3)
+
+	# Boost court : le robot accélère, mais bute contre le mannequin sans le blesser.
+	await _ride_towards(dummy, 2.5, 45)
+	_check(module.get_gauge() < 1.0, "le boost consomme la jauge")
+	_check(dummy.health.current == 100, "un boost court n'inflige pas de dégâts")
+	_check(_player.global_position.z > dummy.global_position.z, "sans percussion, l'ennemi bloque le robot")
+	await _frames(330)
+	_check(is_equal_approx(module.get_gauge(), 1.0), "la jauge se recharge")
+	_check(is_zero_approx(_player.speed_bonus), "la vitesse redevient normale")
+
+	# Boost long, jusqu'à traverser le mannequin.
+	await _ride_towards(dummy, 14.0, 100)
+	_check(_player.speed_bonus > 5.0, "le boost accélère sur la durée")
+	_check(dummy.health.current == 75, "un boost long blesse une fois l'ennemi")
+	_check(_player.global_position.z < dummy.global_position.z, "le robot traverse l'ennemi percuté")
+	await _frames(5)
+	_check(not module.call("is_ramming") and _player.get_collision_mask_value(3), "relâcher arrête la percussion")
+
+	# Jauge vidée en tournant en rond, loin des murs.
+	await _frames(330)
+	_player.respawn()
+	Input.action_press("module_legs")
+	_send_press("module_legs")
+	for i in 200:
+		_steer(Vector2.RIGHT.rotated(i * 0.06))
+		await _frames(1)
+	_check(module.get_gauge() < 0.1 and not module.call("is_ramming"), "le boost s'arrête quand la jauge est vide")
+	_steer(Vector2.ZERO)
+
+	# Retrait en plein boost.
+	module.set("gauge", 1.0)
+	Input.action_release("module_legs")
+	await _frames(3)
+	Input.action_press("module_legs")
+	_send_press("module_legs")
+	for i in 90:
+		_steer(Vector2.RIGHT.rotated(i * 0.06))
+		await _frames(1)
+	_check(module.call("is_ramming"), "le boost relancé charge de nouveau la percussion")
+	_player.loadout.equip(ModuleCatalog.default_for(slot), slot)
+	_check(is_zero_approx(_player.speed_bonus) and _player.get_collision_mask_value(3)
+			and not _player.loadout.robot.is_rolling, "retirer le monocycle annule ses effets")
+	_steer(Vector2.ZERO)
+	Input.action_release("module_legs")
+	DevTools.ai_frozen = false
+	dummy.reset()
+	_player.respawn()
+	await _frames(10)
+
+
+## Fonce vers -Z en boost, en partant à `distance` mètres de la cible.
+func _ride_towards(target: Node3D, distance: float, frames: int) -> void:
+	_player.global_position = target.global_position + Vector3.BACK * distance
+	await _frames(2)
+	Input.action_press("move_up")
+	Input.action_press("module_legs")
+	_send_press("module_legs")
+	await _frames(frames)
+	Input.action_release("module_legs")
+	Input.action_release("move_up")
+
+
+func _steer(direction: Vector2) -> void:
+	for axis: Array in [["move_left", -direction.x], ["move_right", direction.x],
+			["move_up", -direction.y], ["move_down", direction.y]]:
+		if axis[1] > 0.0:
+			Input.action_press(axis[0], axis[1])
+		else:
+			Input.action_release(axis[0])
+
+
+func _send_press(action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
 
 
 func _test_dummy() -> void:
