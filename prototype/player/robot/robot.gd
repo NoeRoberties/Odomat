@@ -12,6 +12,11 @@ extends Node3D
 @export_range(0.0, 30.0, 0.5, "degrees") var dash_lean := 12.0
 
 var gait := Gait.new()
+## Taille du robot : 1 = normale.
+var size := 1.0:
+	set(value):
+		size = value
+		_pose.scale = Vector3.ONE * value
 
 var _lean := Vector2.ZERO
 
@@ -43,12 +48,12 @@ func animate(world_velocity: Vector3, full_speed: float, dashing: bool, delta: f
 	if speed > 0.1:
 		gait.direction = gait.direction.lerp(planar / speed, weight)
 		if not dashing:
-			gait.phase = fposmod(gait.phase + TAU * speed * delta / stride_length, TAU)
+			gait.phase = fposmod(gait.phase + TAU * speed * delta / (stride_length * size), TAU)
 
 	var target_lean := gait.direction * deg_to_rad(dash_lean if dashing else walk_lean * target_amount)
 	_lean = _lean.lerp(target_lean, weight)
 	_pose.rotation = Vector3(-_lean.y, 0.0, -_lean.x)
-	_pose.position.y = -bob_height * gait.amount * sin(gait.phase) ** 2
+	_pose.position.y = -bob_height * size * gait.amount * sin(gait.phase) ** 2
 
 	for slot: ModuleData.Slot in ModuleData.Slot.values():
 		for child in get_mount(slot).get_children():

@@ -34,6 +34,11 @@ func _on_released(_held_time: float) -> void:
 	pass
 
 
+## Un coup va toucher le joueur. Renvoyer true pour le parer : il est alors sans effet.
+func _on_player_hit(_hit: Hit) -> bool:
+	return false
+
+
 ## Appelé à chaque frame physique pour l'animation de marche. Purement visuel.
 func _animate_walk(_gait: Gait) -> void:
 	pass

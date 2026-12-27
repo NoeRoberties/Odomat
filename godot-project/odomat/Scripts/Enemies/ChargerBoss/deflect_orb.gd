@@ -143,7 +143,7 @@ func _set_toward_boss(speed: float) -> void:
 func _on_hitbox_body_entered(body: Node2D) -> void:
 	if _state == OrbState.TOWARD_PLAYER:
 		if body.is_in_group("player") and body.has_method("take_damage"):
-			body.take_damage(CONTACT_DAMAGE, global_position, CONTACT_KNOCKBACK)
+			body.take_damage(CONTACT_DAMAGE, global_position, CONTACT_KNOCKBACK, _boss if is_instance_valid(_boss) else null)
 			queue_free()
 	elif _state == OrbState.TOWARD_BOSS:
 		if body == _boss or body.has_method("on_deflected_orb_hit"):

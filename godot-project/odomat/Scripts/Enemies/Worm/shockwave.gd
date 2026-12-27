@@ -6,6 +6,8 @@ extends Area2D
 @export var damage: int = 15
 @export var knockback_force: float = 600.0
 
+var attacker: Node = null
+
 @onready var visual: AnimatedSprite2D = $AnimatedSprite2D
 
 func _ready() -> void:
@@ -36,4 +38,4 @@ func _play_animation() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):  # or check via class/type
 		if body.has_method("take_damage"):
-			body.take_damage(damage, self.global_position, knockback_force)
+			body.take_damage(damage, self.global_position, knockback_force, attacker if is_instance_valid(attacker) else null)

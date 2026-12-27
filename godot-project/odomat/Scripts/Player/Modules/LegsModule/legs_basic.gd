@@ -7,8 +7,9 @@ extends Module
 @onready var dash_bar_2: TextureProgressBar = $DashUI/DashBar2
 @onready var dash_ui: HBoxContainer = $DashUI
 
-const BASE_SPEED: float = 150.0
-const DASH_SPEED: float = 520.0
+@export var base_speed: float = 150.0
+@export var dash_speed: float = 520.0
+
 const MAX_DASH: int = 2
 const ISO_DIRS: Dictionary = {
 	"move_up": Vector2(0.0, -1.0),
@@ -56,7 +57,7 @@ func _physics_process(_delta: float) -> void:
 			dash_dir = move_dir.normalized()
 		_dash_count += 1
 		_dashing = true
-		_dash_velocity = dash_dir * DASH_SPEED
+		_dash_velocity = dash_dir * dash_speed
 		dash_timer.start()
 		if dash_again_timer.is_stopped():
 			dash_again_timer.start()
@@ -65,7 +66,7 @@ func _physics_process(_delta: float) -> void:
 	if _dashing:
 		player.velocity = _dash_velocity
 	else:
-		player.velocity = move_dir.normalized() * BASE_SPEED if move_dir != Vector2.ZERO else Vector2.ZERO
+		player.velocity = move_dir.normalized() * base_speed if move_dir != Vector2.ZERO else Vector2.ZERO
 	player.move_and_slide()
 
 

@@ -8,6 +8,7 @@
 | --- | --- |
 | Mannequins | Blender, `assets/blender/dummies.blend` |
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
+| Armure de GunnySack | Blender, `assets/blender/gunnysack.blend`, improvisée à partir du robot (`gunnysack_armor`, `_fist`, `_shield`, `_legs`) |
 | Décor, borne et PNJ | Primitives Godot |
 
 ## De Blender à Godot

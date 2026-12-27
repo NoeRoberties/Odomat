@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/gunnysack/gunnysack_shockwave.gd" id="1"]
+
+[sub_resource type="CylinderShape3D" id="zone"]
+resource_local_to_scene = true
+height = 3.0
+radius = 0.1
+
+[sub_resource type="StandardMaterial3D" id="ring"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.95, 0.45, 1, 0.9)
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("ring")
+inner_radius = 0.93
+outer_radius = 1.0
+rings = 96
+
+[sub_resource type="StandardMaterial3D" id="disc"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.7, 0.2, 1, 0.3)
+
+[sub_resource type="CylinderMesh" id="disc_mesh"]
+material = SubResource("disc")
+top_radius = 0.95
+bottom_radius = 0.95
+height = 0.02
+radial_segments = 96
+
+[node name="GunnysackShockwave" type="Area3D"]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("1")
+knockback = 16.0
+is_heavy = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("zone")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Ring" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="Disc" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("disc_mesh")

@@ -56,6 +56,7 @@ func _loose_immunity() -> void:
 func take_damage(damage: int, attacker_position: Vector2 = Vector2.ZERO, knockback_force: float = 0.0) -> void:
 	if _immune:
 		return
+	get_tree().call_group("player", "on_damage_dealt", clampi(damage, 0, maxi(_health, 0)))
 	_health -= damage
 	_health_bar.update_health(_health)
 	

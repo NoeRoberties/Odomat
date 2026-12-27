@@ -1,4 +1,5 @@
-## Trouve toutes les fiches de modules présentes sous res://modules/.
+## Trouve toutes les fiches de modules présentes sous res://modules/,
+## sauf celles réservées à un ultime (in_menu décoché).
 class_name ModuleCatalog
 extends RefCounted
 
@@ -37,7 +38,7 @@ static func _scan(path: String) -> void:
 		if not file_name.ends_with(".tres"):
 			continue
 		var data := load(path.path_join(file_name)) as ModuleData
-		if data == null:
+		if data == null or not data.in_menu:
 			continue
 		if data.scene == null:
 			push_warning("Module sans scène ignoré : %s" % path.path_join(file_name))

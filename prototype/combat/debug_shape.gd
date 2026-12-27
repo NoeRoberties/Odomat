@@ -21,6 +21,9 @@ static func attach(area: Area3D, color: Color) -> Array[MeshInstance3D]:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh.visible = DevTools.show_hitboxes
 		collision.add_child(mesh)
+		# Une forme propre à sa scène peut être redimensionnée en jeu (ultime, onde de choc).
+		if collision.shape.resource_local_to_scene:
+			collision.shape.changed.connect(func() -> void: mesh.mesh = _solid_mesh(collision.shape))
 		meshes.append(mesh)
 
 	var refresh := func() -> void:

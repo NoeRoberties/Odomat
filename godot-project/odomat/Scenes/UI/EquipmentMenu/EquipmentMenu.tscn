@@ -87,14 +87,12 @@ grow_vertical = 2
 slot_key = "right_arm"
 
 [node name="Slot_torso" parent="Center/MainPanel/Margin/RootVBox/BodyDiagram" unique_id=1203278901 instance=ExtResource("4_slot")]
-visible = false
 layout_mode = 0
 offset_left = 132.0
 offset_top = 123.0
 offset_right = 282.0
 offset_bottom = 213.0
-empty_text = ""
-is_interactive = false
+slot_key = "core"
 
 [node name="Slot_right_arm" parent="Center/MainPanel/Margin/RootVBox/BodyDiagram" unique_id=1635280435 instance=ExtResource("4_slot")]
 layout_mode = 1

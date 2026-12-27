@@ -137,7 +137,7 @@ func _handle_collision() -> void:
 		var collision := get_slide_collision(i)
 		var collider := collision.get_collider()
 		if _state == State.ATTACKING and (collider as Node).is_in_group("player") and collider.has_method("take_damage"):
-			collider.take_damage(ATTACK_DAMAGE, global_position, ATTACK_KNOCKBACK_FORCE)
+			collider.take_damage(ATTACK_DAMAGE, global_position, ATTACK_KNOCKBACK_FORCE, self)
 			_recover()
 			break
 		_choose_wandering_destination()

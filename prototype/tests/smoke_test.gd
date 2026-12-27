@@ -18,6 +18,7 @@ func _ready() -> void:
 	await _test_modules()
 	await _test_dummy()
 	await _test_attacking_dummy()
+	await _test_gunnysack()
 	await _test_npc()
 	await _test_module_menu()
 	await _test_free_camera()
@@ -173,6 +174,93 @@ func _test_attacking_dummy() -> void:
 	_check(_player.consume_riposte() and not _player.consume_riposte(), "la riposte sert une seule fois")
 
 
+func _test_gunnysack() -> void:
+	var core_slot := ModuleData.Slot.CORE
+	var arm_slot := ModuleData.Slot.RIGHT_ARM
+	var data := load("res://modules/gunnysack/gunnysack_core.tres") as ModuleData
+	_check(data in ModuleCatalog.for_slot(core_slot), "GunnySack est dans le menu")
+	_check(ModuleCatalog.for_slot(arm_slot).size() == 1, "ses bras n'y sont pas")
+
+	# Loin des mannequins, qui sont figés : seuls les coups du test comptent.
+	DevTools.ai_frozen = true
+	DevTools.reset_enemies()
+	_player.respawn()
+	var loadout := _player.loadout
+	loadout.equip(data, core_slot)
+	var core := loadout.get_module(core_slot)
+	core.duration = 100.0
+	await _press("module_core")
+	await _frames(40)
+	_check(core.is_active() and is_equal_approx(_player.size, 2.0), "l'ultime double la taille du robot")
+	_check(loadout.get_module(arm_slot).data == core.right_arm, "l'ultime remplace les modules")
+	_check(_player.is_on_floor() and absf(_player.global_position.y) < 0.05, "le robot géant reste posé au sol")
+
+	Input.action_press("move_right")
+	await _frames(30)
+	_check(absf(_player.velocity.x - _player.move_speed * 0.6) < 0.1, "les jambes lourdes ralentissent")
+	Input.action_release("move_right")
+
+	# Dégâts pris : comptés dans la jauge.
+	var dummy := _hub.get_node("Zones/Training/Dummy1") as Enemy
+	_player.global_position = dummy.global_position + Vector3(-2.4, 0.0, 0.0)
+	_player.facing_direction = Vector3.RIGHT
+	var hit := Hit.new()
+	hit.damage = 20
+	hit.direction = Vector3.LEFT
+	hit.source = dummy
+	var hurtbox := _player.get_node("Hurtbox") as Hurtbox
+	hurtbox.receive(hit)
+	_check(core.gauge == 20.0, "les dégâts pris remplissent la jauge")
+	await _frames(40)
+
+	# Parade : aucun dégât pris, une partie renvoyée, donc infligée.
+	var taken := _hits_taken
+	await _send("module_left_arm", true)
+	hurtbox.receive(hit)
+	_check(_hits_taken == taken and dummy.health.current == 90, "le bouclier pare et renvoie la moitié")
+	_check(core.gauge == 30.0, "les dégâts renvoyés remplissent la jauge")
+	hit.direction = Vector3.RIGHT
+	hurtbox.receive(hit)
+	_check(_hits_taken == taken + 1 and core.gauge == 50.0, "le bouclier ne protège pas le dos")
+	await _send("module_left_arm", false)
+	await _frames(40)
+
+	_player.global_position = dummy.global_position + Vector3(-2.4, 0.0, 0.0)
+	await _frames(30)
+	await _press("module_right_arm")
+	await _frames(5)
+	_check(dummy.health.current == 90, "le poing prend son élan")
+	await _press("module_right_arm")
+	await _frames(40)
+	_check(dummy.health.current == 40 and core.gauge == 100.0, "le poing frappe fort, une seule fois")
+
+	# Fin : jauge à 100 sur 300, soit 200 dégâts dans un rayon d'environ 4,7 m.
+	var far := _hub.get_node("Zones/Training/Dummy2") as Enemy
+	far.global_position = _player.global_position + Vector3(0.0, 0.0, 7.0)
+	core.time_left = 0.01
+	await _frames(25)
+	_check(dummy.health.is_dead(), "l'onde de choc rase la zone")
+	_check(far.health.current == 100, "la portée de l'onde dépend de la jauge")
+	await _frames(20)
+	_check(is_equal_approx(_player.size, 1.0) and _player.speed_multiplier == 1.0
+		and _player.knockback_multiplier == 1.0, "le robot redevient normal")
+	_check(loadout.get_module(arm_slot).data.is_default, "les modules du joueur reviennent")
+	await _press("module_core")
+	_check(not core.is_active() and core.cooldown_left > 0.0, "l'ultime se recharge")
+
+	# Changer de core en plein ultime l'annule proprement.
+	core.cooldown_left = 0.0
+	await _press("module_core")
+	await _frames(5)
+	loadout.equip(ModuleCatalog.default_for(core_slot), core_slot)
+	await _frames(3)
+	_check(is_equal_approx(_player.size, 1.0) and _player.speed_multiplier == 1.0
+		and loadout.get_module(arm_slot).data.is_default, "retirer le core annule l'ultime")
+	DevTools.ai_frozen = false
+	DevTools.reset_enemies()
+	_player.respawn()
+
+
 func _test_npc() -> void:
 	var npc := _hub.get_node("Zones/Npcs/ExampleNpc") as Npc
 	var box := _hub.get_node("DialogueBox") as CanvasLayer
@@ -234,12 +322,16 @@ func _until_strike(hitbox: Hitbox) -> void:
 
 
 func _press(action: StringName) -> void:
-	for pressed: bool in [true, false]:
-		var event := InputEventAction.new()
-		event.action = action
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await _frames(3)
+	await _send(action, true)
+	await _send(action, false)
+
+
+func _send(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	await _frames(3)
 
 
 func _frames(count: int) -> void:

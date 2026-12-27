@@ -3,12 +3,13 @@ class_name ModuleData
 extends Resource
 
 
-## Les quatre emplacements disponibles sur le robot.
+## Les emplacements disponibles sur le robot.
 enum Slot {
 	RIGHT_ARM,
 	LEFT_ARM,
 	LEGS,
 	BRAIN_CHIP,
+	CORE,
 }
 
 ## Nom affiché dans l'interface.
@@ -22,6 +23,9 @@ enum Slot {
 
 ## Icône optionnelle affichée dans l'inventaire.
 @export var item_texture: Texture2D = null
+
+## Modules équipés en même temps que celui-ci. L'équipement précédent revient quand on le retire.
+@export var linked_modules: Array[PackedScene] = []
 
 ## Champs de stats optionnels conservés pour l'affichage UI.
 @export var speed_bonus: float = 0.0

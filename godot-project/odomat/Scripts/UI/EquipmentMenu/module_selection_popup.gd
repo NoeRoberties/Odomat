@@ -12,6 +12,7 @@ const SLOT_LABELS: Dictionary = {
 	"left_arm":   "Left Arm",
 	"legs":       "Legs",
 	"brain_chip": "Brain Chip",
+	"core":       "Core",
 }
 
 var _selected_slot   : String     = ""
@@ -226,4 +227,5 @@ func _slot_key_to_enum(key: String) -> int:
 		"left_arm":   return ModuleData.Slot.LEFT_ARM
 		"legs":       return ModuleData.Slot.LEGS
 		"brain_chip": return ModuleData.Slot.BRAIN_CHIP
+		"core":       return ModuleData.Slot.CORE
 	return ModuleData.Slot.RIGHT_ARM

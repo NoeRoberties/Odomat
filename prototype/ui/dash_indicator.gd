@@ -17,7 +17,7 @@ var player: Player
 
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
-	var anchor := player.global_position + Vector3.UP * height
+	var anchor := player.global_position + Vector3.UP * height * player.size
 	visible = camera != null and not camera.is_position_behind(anchor)
 	if not visible:
 		return

@@ -4,6 +4,7 @@ var pos: Vector2
 var rota: float
 var dir: float
 var target: Node = null
+var attacker: Node = null
 
 var _speed = 1500.0
 var _lifetime = 3.0
@@ -24,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	if collision:
 		var collider = collision.get_collider()
 		if collider.is_in_group("player") and collider.has_method("take_damage"):
-			collider.take_damage(DAMAGE, global_position, KNOCKBACK_FORCE)
+			collider.take_damage(DAMAGE, global_position, KNOCKBACK_FORCE, attacker if is_instance_valid(attacker) else null)
 		queue_free()
 
 	_lifetime -= delta

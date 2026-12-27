@@ -1,0 +1,95 @@
+{
+ "cell": [
+  128,
+  128
+ ],
+ "pixel_size": 0.05320659279823303,
+ "pivot_height": 0.48420077562332153,
+ "elevation": 47.5,
+ "angles": [
+  0.0,
+  45.0,
+  90.0,
+  135.0,
+  180.0,
+  225.0,
+  270.0,
+  315.0
+ ],
+ "fps": 24.0,
+ "frame_step": 2,
+ "variants": {
+  "cannon_sword": [
+   "MOD_Body",
+   "MOD_LeftArm_Cannon",
+   "MOD_RightArm_Sword"
+  ],
+  "cannon_default": [
+   "MOD_Body",
+   "MOD_LeftArm_Cannon",
+   "MOD_RightArm_Default"
+  ],
+  "default_sword": [
+   "MOD_Body",
+   "MOD_LeftArm_Default",
+   "MOD_RightArm_Sword"
+  ],
+  "default_default": [
+   "MOD_Body",
+   "MOD_LeftArm_Default",
+   "MOD_RightArm_Default"
+  ]
+ },
+ "actions": {
+  "attack_sword": {
+   "frames": 6,
+   "first": 0,
+   "last": 11
+  },
+  "attack_sword_2": {
+   "frames": 6,
+   "first": 0,
+   "last": 11
+  },
+  "attack_sword_3": {
+   "frames": 8,
+   "first": 0,
+   "last": 15
+  },
+  "dash": {
+   "frames": 6,
+   "first": 0,
+   "last": 10
+  },
+  "death": {
+   "frames": 20,
+   "first": 0,
+   "last": 39
+  },
+  "hurt": {
+   "frames": 7,
+   "first": 0,
+   "last": 12
+  },
+  "idle-loop": {
+   "frames": 25,
+   "first": 0,
+   "last": 48
+  },
+  "run-loop": {
+   "frames": 9,
+   "first": 0,
+   "last": 16
+  },
+  "shoot": {
+   "frames": 6,
+   "first": 0,
+   "last": 11
+  },
+  "walk-loop": {
+   "frames": 13,
+   "first": 0,
+   "last": 24
+  }
+ }
+}

@@ -15,6 +15,8 @@ enum Type { ARM, LEGS, CORE }
 @export var scene: PackedScene
 ## Module équipé au démarrage. Un seul par type.
 @export var is_default := false
+## Décocher pour un module monté seulement par un ultime : il n'apparaît pas dans le menu.
+@export var in_menu := true
 
 
 func fits(slot: Slot) -> bool:

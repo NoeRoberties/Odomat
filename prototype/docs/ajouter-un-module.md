@@ -20,6 +20,7 @@ Hériter de la bonne base et surcharger seulement les fonctions utiles :
 | `_on_pressed()` | Bouton enfoncé |
 | `_on_held(held_time, delta)` | Chaque frame physique tant que le bouton est maintenu |
 | `_on_released(held_time)` | Bouton relâché, ou module retiré pendant l'appui |
+| `_on_player_hit(hit)` | Un coup va toucher le joueur : renvoyer `true` pour le parer |
 | `_animate_walk(gait)` | Chaque frame physique, pour une animation de marche sur mesure |
 
 Ne pas lire `Input` dans un module : `Loadout` transmet déjà le bon bouton. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player`, `data` et `slot` (emplacement où le module est monté) sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
@@ -72,6 +73,7 @@ Clic droit dans le dossier → *Nouvelle ressource* → `ModuleData` :
 - `display_name`, `description` : textes du menu ;
 - `type` : bras, jambes ou core. Un module de bras se monte à droite, à gauche ou des deux côtés à la fois ;
 - `scene` : la scène du module ;
+- `in_menu` : décocher pour un module monté seulement par un ultime ;
 - `is_default` : laisser décoché, un seul module par défaut par type (celui des bras sert aux deux côtés).
 
 ## Ce que le joueur met à disposition
@@ -83,6 +85,10 @@ Clic droit dans le dossier → *Nouvelle ressource* → `ModuleData` :
 | `player.dash.is_dashing()` | Dash en cours ? |
 | `player.dash.try_dash_attack()` | Dépense la seconde charge ; `true` si l'attaque dashée est permise |
 | `player.consume_riposte()` | Dépense la riposte ; `true` si elle était prête |
+| `player.speed_multiplier`, `player.knockback_multiplier` | Vitesse de marche et recul subi (1 = normal) ; remettre à 1 dans `_on_unequipped()` |
+| `player.set_size(taille)` | Agrandit le robot et ses zones de collision (1 = normale) |
+| `player.hit_taken`, `player.hit_dealt` | Signaux : coup reçu, coup infligé par une hitbox dont `source` est le joueur |
+| `player.loadout.override_module(fiche, emplacement)` | Remplace un module le temps d'un ultime ; `restore_module(emplacement)` rend celui du joueur |
 | `player.apply_knockback(vecteur)` | Pousse le joueur (recul d'une arme, propulsion) |
 
 ## Vérifier

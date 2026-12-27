@@ -31,6 +31,11 @@ func handle_process(_player: Player, _delta: float) -> void:
 	pass
 
 
+## Override to reduce the damage of a hit before the player takes it. attacker can be null.
+func filter_damage(damage: int, _attacker_position: Vector2, _attacker: Node) -> int:
+	return damage
+
+
 func _animate_blink() -> void:
 	if _blink_tween:
 		_blink_tween.kill()

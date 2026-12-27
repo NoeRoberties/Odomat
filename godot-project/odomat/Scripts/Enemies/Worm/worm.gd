@@ -53,6 +53,7 @@ func _trigger_shockwave() -> void:
 	shockwave.z_index = -1
 	shockwave.knockback_force = KNOCKBACK_FORCE
 	shockwave.damage = DAMAGE
+	shockwave.attacker = self
 	get_tree().current_scene.add_child(shockwave)
 
 

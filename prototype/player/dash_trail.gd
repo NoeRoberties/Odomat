@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 		_points.pop_front()
 		_ages.pop_front()
 		_strengths.pop_front()
-	_points.append(player.global_position + Vector3.UP * height)
+	_points.append(player.global_position + Vector3.UP * height * player.size)
 	_ages.append(0.0)
 	_strengths.append(1.0 if player.dash.is_dashing() else 0.0)
 
@@ -71,5 +71,5 @@ func _process(_delta: float) -> void:
 			_ribbon.surface_set_color(center_color)
 			_ribbon.surface_add_vertex(point)
 			_ribbon.surface_set_color(Color(color, 0.0))
-			_ribbon.surface_add_vertex(point + across * side * width * 0.5 * (0.15 + 0.85 * life))
+			_ribbon.surface_add_vertex(point + across * side * width * player.size * 0.5 * (0.15 + 0.85 * life))
 		_ribbon.surface_end()

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ModuleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modules/gunnysack/gunnysack_core.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "GunnySack"
+description = "Ultime : armure géante. Les dégâts pris et infligés chargent une onde de choc, libérée à la fin."
+type = 2
+scene = ExtResource("2")

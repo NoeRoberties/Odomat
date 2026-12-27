@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Player/Modules/CoreModule/core_gunnysack.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dshkf1jvbt0hi" path="res://Scripts/Player/Modules/module_data.gd" id="2_data"]
+[ext_resource type="Texture2D" path="res://Assets/Player/GunnySack/gunnysack_body.png" id="3_tex"]
+[ext_resource type="PackedScene" path="res://Scenes/Player/Modules/RightArms/RightArmHeavyFist.tscn" id="4_fist"]
+[ext_resource type="PackedScene" path="res://Scenes/Player/Modules/LeftArms/LeftArmShield.tscn" id="5_shield"]
+[ext_resource type="PackedScene" path="res://Scenes/Player/Modules/Legs/LegsHeavy.tscn" id="6_legs"]
+
+[sub_resource type="Resource" id="Resource_data"]
+script = ExtResource("2_data")
+module_name = "GunnySack"
+slot = 4
+description = "Giant armored robot. Ultimate: stores the damage taken and dealt, then releases it as a shockwave."
+linked_modules = Array[PackedScene]([ExtResource("4_fist"), ExtResource("5_shield"), ExtResource("6_legs")])
+
+[sub_resource type="Gradient" id="Gradient_gauge"]
+colors = PackedColorArray(1, 0.35, 0.92, 1, 1, 0.85, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_gauge"]
+gradient = SubResource("Gradient_gauge")
+width = 60
+height = 5
+
+[sub_resource type="Gradient" id="Gradient_under"]
+colors = PackedColorArray(0.1, 0.1, 0.14, 0.8, 0.1, 0.1, 0.14, 0.8)
+
+[sub_resource type="GradientTexture2D" id="Texture_under"]
+gradient = SubResource("Gradient_under")
+width = 60
+height = 5
+
+[sub_resource type="AtlasTexture" id="Atlas_1"]
+atlas = ExtResource("3_tex")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_2"]
+atlas = ExtResource("3_tex")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_1")
+}],
+"loop": true,
+"name": &"walk_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_2")
+}],
+"loop": true,
+"name": &"walk_right",
+"speed": 5.0
+}]
+
+[node name="CoreGunnySack" type="Node2D"]
+script = ExtResource("1_script")
+module_data = SubResource("Resource_data")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_1")
+animation = &"walk_left"
+
+[node name="GaugeBar" type="TextureProgressBar" parent="."]
+z_index = 100
+offset_left = -30.0
+offset_top = -44.0
+offset_right = 30.0
+offset_bottom = -39.0
+mouse_filter = 2
+texture_under = SubResource("Texture_under")
+texture_progress = SubResource("Texture_gauge")

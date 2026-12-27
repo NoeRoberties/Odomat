@@ -17,6 +17,12 @@ const CHIPS_SCENES_DIR := "res://Scenes/Player/Modules/Chips"
 const LEFT_ARMS_SCENES_DIR := "res://Scenes/Player/Modules/LeftArms"
 const RIGHT_ARMS_SCENES_DIR := "res://Scenes/Player/Modules/RightArms"
 const LEGS_SCENES_DIR := "res://Scenes/Player/Modules/Legs"
+const CORES_SCENES_DIR := "res://Scenes/Player/Modules/Cores"
+
+## Modules équipés au démarrage en priorité (sinon : premier module par ordre alphabétique).
+const DEFAULT_MODULE_PATHS: Array[String] = [
+	"res://Scenes/Player/Modules/RightArms/RightArmSword.tscn",
+]
 
 ## Modules (scènes) actuellement équipés. Valeur null = emplacement vide.
 var equipped: Dictionary = {
@@ -24,10 +30,14 @@ var equipped: Dictionary = {
 	"left_arm":   null,
 	"legs":       null,
 	"brain_chip": null,
+	"core":       null,
 }
 
 ## Tous les modules que le joueur possède (son "sac") sous forme de scènes.
 var inventory: Array[PackedScene] = []
+
+## Modules remplacés par les linked_modules du core équipé : slot → { linked, previous }.
+var _replaced_by_core: Dictionary = {}
 
 
 func _instantiate_module(module_scene: PackedScene) -> Module:
@@ -49,6 +59,7 @@ func _ready() -> void:
 	_load_modules_from_dir(LEFT_ARMS_SCENES_DIR)
 	_load_modules_from_dir(RIGHT_ARMS_SCENES_DIR)
 	_load_modules_from_dir(LEGS_SCENES_DIR)
+	_load_modules_from_dir(CORES_SCENES_DIR)
 	inventory.sort_custom(func(a: PackedScene, b: PackedScene) -> bool:
 		var data_a := get_module_data(a)
 		var data_b := get_module_data(b)
@@ -70,14 +81,39 @@ func equip(module_scene: PackedScene) -> void:
 		return
 
 	var slot := slot_key(data.slot)
+	if slot == "core":
+		_restore_replaced_modules()
 	equipped[slot] = module_scene
 	module_equipped.emit(slot, data)
+	for linked_scene in data.linked_modules:
+		_equip_linked_module(linked_scene)
 
 
 ## Retire le module de l'emplacement donné (clé string).
 func unequip(slot: String) -> void:
 	equipped[slot] = null
 	module_unequipped.emit(slot)
+	if slot == "core":
+		_restore_replaced_modules()
+
+
+func _equip_linked_module(module_scene: PackedScene) -> void:
+	var slot := slot_key(get_module_data(module_scene).slot)
+	_replaced_by_core[slot] = { "linked": module_scene, "previous": equipped[slot] }
+	equip(module_scene)
+
+
+## Ne touche pas aux emplacements que le joueur a changés depuis.
+func _restore_replaced_modules() -> void:
+	var replaced := _replaced_by_core
+	_replaced_by_core = {}
+	for slot: String in replaced:
+		if equipped[slot] != replaced[slot].linked:
+			continue
+		if replaced[slot].previous == null:
+			unequip(slot)
+		else:
+			equip(replaced[slot].previous)
 
 
 func get_module_data(module_scene: PackedScene) -> ModuleData:
@@ -105,6 +141,7 @@ func slot_key(slot_enum: ModuleData.Slot) -> String:
 		ModuleData.Slot.LEFT_ARM:   return "left_arm"
 		ModuleData.Slot.LEGS:       return "legs"
 		ModuleData.Slot.BRAIN_CHIP: return "brain_chip"
+		ModuleData.Slot.CORE:       return "core"
 	return ""
 
 
@@ -135,10 +172,12 @@ func _load_modules_from_dir(dir_path: String) -> void:
 
 
 func _equip_default_modules() -> void:
+	for scene_path in DEFAULT_MODULE_PATHS:
+		equip(load(scene_path) as PackedScene)
 	for module_scene: PackedScene in inventory:
 		var module_data := get_module_data(module_scene)
 		if module_data == null:
 			continue
 		var slot := slot_key(module_data.slot)
-		if equipped[slot] == null:
+		if equipped[slot] == null and slot != "core":  # Le core est optionnel
 			equip(module_scene)

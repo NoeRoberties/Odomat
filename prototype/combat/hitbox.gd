@@ -63,6 +63,8 @@ func _strike(hurtbox: Hurtbox) -> void:
 	hit.direction = offset.normalized()
 	hurtbox.receive(hit)
 	hit_landed.emit(hurtbox, hit)
+	if source is Player:
+		(source as Player).hit_dealt.emit(hit)
 
 
 func _set_debug_active(active: bool) -> void:

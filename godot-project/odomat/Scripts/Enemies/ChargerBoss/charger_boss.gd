@@ -314,6 +314,7 @@ func _spawn_charge_trail() -> void:
 	trail.set("fade_time", 0.20)
 	trail.set("damage", 8)
 	trail.set("knockback_force", 180.0)
+	trail.set("attacker", self)
 	get_tree().current_scene.add_child(trail)
 
 
@@ -325,6 +326,7 @@ func _fire_impact_projectiles(hit_normal: Vector2) -> void:
 		var bullet = projectile_scene.instantiate() as BossProjectile
 		bullet.global_position = global_position
 		bullet.direction = Vector2.from_angle(base_angle + offset)
+		bullet.attacker = self
 		get_parent().add_child(bullet)
 
 
@@ -340,6 +342,7 @@ func _spawn_impact_shockwave() -> void:
 	shockwave.set("fade_time", 0.30)
 	shockwave.set("damage", 10)
 	shockwave.set("knockback_force", 220.0)
+	shockwave.set("attacker", self)
 	get_tree().current_scene.add_child(shockwave)
 
 
@@ -349,7 +352,7 @@ func _apply_phase1_contact_damage() -> void:
 		var collision := get_slide_collision(i)
 		var collider := collision.get_collider()
 		if collider is Node and (collider as Node).is_in_group("player") and collider.has_method("take_damage"):
-			collider.take_damage(CHARGE_CONTACT_DAMAGE, global_position, CHARGE_KNOCKBACK_FORCE)
+			collider.take_damage(CHARGE_CONTACT_DAMAGE, global_position, CHARGE_KNOCKBACK_FORCE, self)
 			break
 
 
@@ -525,6 +528,7 @@ func _fire_p2_pressure_spread() -> void:
 		var bullet := projectile_scene.instantiate() as BossProjectile
 		bullet.global_position = global_position + Vector2.from_angle(base_angle + offset) * 24.0
 		bullet.direction = Vector2.from_angle(base_angle + offset)
+		bullet.attacker = self
 		get_parent().add_child(bullet)
 
 
@@ -565,6 +569,7 @@ func take_damage(damage: float, _attacker_position: Vector2 = Vector2.ZERO, _kno
 		return
 
 	# Phase 2 stunned: boss takes real damage up to the per-window cap
+	get_tree().call_group("player", "on_damage_dealt", ceili(clampf(damage, 0.0, maxf(_health, 0.0))))
 	_health -= damage
 	_p2_damage_this_window += damage
 	_animate_blink()

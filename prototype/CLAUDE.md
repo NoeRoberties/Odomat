@@ -18,11 +18,11 @@ Projet Godot 4.6 (GDScript, 3D, vue en plongée). Refonte totale : ne pas s'insp
 
 - **Ne pas inventer de contenu.** Modules, ennemis et énigmes sont décidés par l'équipe : ne créer que ce qui est demandé.
 - **Demander avant chaque nouvel asset 3D** : improviser, ou partir d'une turnaround sheet ou d'une image fournie ?
-- **Un module = un seul bouton** (appui, enchaînement ou maintien). Le core fait exception : il définira l'ultime.
+- **Un module = un seul bouton** (appui, enchaînement ou maintien). Le core fait exception : il définit l'ultime, qui peut remplacer temporairement les autres modules.
 - **Le dash appartient au joueur**, jamais au module de jambes, qui apporte une action en plus.
 - **Pas de visée** : le robot agit dans la direction où il marche (`player.facing_direction`).
 - **Le joueur n'a pas de PV** : un coup le repousse et émet `hit_taken`. Ne pas ajouter de vie sans demande.
-- Pas encore faits, volontairement : momentum et ultime.
+- Pas encore fait, volontairement : momentum. L'ultime de GunnySack se recharge avec le temps.
 - Avancer par petites étapes et garder le code simple.
 
 ## Conventions

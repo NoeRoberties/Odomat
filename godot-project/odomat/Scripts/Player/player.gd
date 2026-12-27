@@ -3,6 +3,10 @@ class_name Player
 extends CharacterBody2D
 
 signal health_changed
+## Health actually lost, after blocks.
+signal damage_taken(amount: int)
+## Health actually removed from an enemy.
+signal damage_dealt(amount: int)
 
 @export var max_health: int = 100
 
@@ -12,6 +16,7 @@ var _equipped_modules: Dictionary = {
 	"left_arm":   null,
 	"legs":       null,
 	"brain_chip": null,
+	"core":       null,
 }
 
 const EquipmentMenuScene: PackedScene = preload("res://Scenes/UI/EquipmentMenu/EquipmentMenu.tscn")
@@ -28,6 +33,7 @@ const REGEN_CAP_RATIO: float = 0.6
 var _time_since_damage: float = 0.0
 var _regen_progress: float = 0.0
 
+var knockback_multiplier: float = 1.0
 var is_knocked_back := false
 var _knockback_velocity := Vector2.ZERO
 var _knockback_timer := 0.0
@@ -154,18 +160,51 @@ func _refresh_module_slot(slot: String) -> void:
 	if next_module != null:
 		add_child(next_module)
 		next_module.on_equip(self)
+	_update_body_visibility()
 
 
-func take_damage(damage: int, attacker_position: Vector2 = Vector2.ZERO, knockback_force: float = 0.0) -> void:
+## The core replaces the default head and chest, which are drawn by the brain chip.
+func _update_body_visibility() -> void:
+	var default_body: Node = _equipped_modules["brain_chip"]
+	if default_body != null:
+		(default_body as Node2D).visible = _equipped_modules["core"] == null
+
+
+## Changes the maximum health while keeping the same health percentage.
+func set_max_health(value: int) -> void:
+	_health = ceili(float(_health) * value / max_health)
+	max_health = value
+	health_changed.emit(_health, max_health)
+
+
+## Called by the enemies (through the "player" group) when they lose health.
+func on_damage_dealt(amount: int) -> void:
+	damage_dealt.emit(amount)
+
+
+func take_damage(
+	damage: int,
+	attacker_position: Vector2 = Vector2.ZERO,
+	knockback_force: float = 0.0,
+	attacker: Node = null
+) -> void:
 	if _hit_invulnerability > 0.0:
 		return
 	_hit_invulnerability = HIT_INVULNERABILITY_DURATION
 	_time_since_damage = 0.0
-	_health -= damage
+	var received := damage
+	for module: Module in _equipped_modules.values():
+		if module != null:
+			received = module.filter_damage(received, attacker_position, attacker)
+	var blocked := received < damage
+
+	_health -= received
+	damage_taken.emit(received)
 	# Notify listeners (HUD)
 	emit_signal("health_changed", _health, max_health)
-	_play_damage_blink()
-	if attacker_position != Vector2.ZERO:
+	if not blocked:
+		_play_damage_blink()
+	if attacker_position != Vector2.ZERO and not blocked:
 		var dir := (global_position - attacker_position).normalized()
 		apply_knockback(dir * knockback_force)
 	if _health <= 0:
@@ -173,7 +212,7 @@ func take_damage(damage: int, attacker_position: Vector2 = Vector2.ZERO, knockba
 
 
 func apply_knockback(knockback_velocity: Vector2) -> void:
-	_knockback_velocity = knockback_velocity
+	_knockback_velocity = knockback_velocity * knockback_multiplier
 	_knockback_timer = KNOCKBACK_DURATION
 	is_knocked_back = true
 

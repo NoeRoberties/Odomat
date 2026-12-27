@@ -5,6 +5,8 @@ class_name Player
 extends CharacterBody3D
 
 signal hit_taken(hit: Hit)
+## Un coup du joueur a touché une cible.
+signal hit_dealt(hit: Hit)
 signal perfect_dodged
 signal interactable_changed(interactable: Interactable)
 
@@ -20,6 +22,11 @@ signal interactable_changed(interactable: Interactable)
 ## Direction dans laquelle agit le robot : la dernière direction de déplacement.
 var facing_direction := Vector3.FORWARD
 var riposte_time_left := 0.0
+## Réglés par les modules : 1 = normal.
+var speed_multiplier := 1.0
+var knockback_multiplier := 1.0
+## Taille du robot et de ses zones de collision : 1 = normale. Voir set_size().
+var size := 1.0
 var focused_interactable: Interactable = null
 
 var _knockback := Vector3.ZERO
@@ -30,6 +37,10 @@ var _spawn_transform: Transform3D
 @onready var dash: Dash = $Dash
 @onready var loadout: Loadout = $Loadout
 @onready var _robot: Robot = $Robot
+## Forme commune au corps, à la hurtbox et au fantôme d'esquive.
+@onready var _body_shape: CapsuleShape3D = $CollisionShape3D.shape
+@onready var _base_radius := _body_shape.radius
+@onready var _base_height := _body_shape.height
 @onready var _interaction_area: Area3D = $InteractionArea
 ## Reste au point de départ du dash : quitter la zone d'un coup au dernier moment
 ## compte ainsi comme une esquive parfaite.
@@ -60,7 +71,7 @@ func _physics_process(delta: float) -> void:
 	_update_facing(delta)
 	_update_velocity(delta)
 	move_and_slide()
-	_robot.animate(get_real_velocity(), move_speed, dash.is_dashing(), delta)
+	_robot.animate(get_real_velocity(), move_speed * speed_multiplier, dash.is_dashing(), delta)
 	_update_interactable()
 	if global_position.y < -10.0:
 		respawn()
@@ -93,6 +104,16 @@ func apply_knockback(impulse: Vector3) -> void:
 	_knockback = impulse
 
 
+## Agrandit le robot et ses zones de collision, les pieds restant au sol.
+func set_size(value: float) -> void:
+	size = value
+	_robot.size = value
+	_body_shape.height = _base_height * value
+	_body_shape.radius = _base_radius * value
+	for path: NodePath in [^"CollisionShape3D", ^"Hurtbox/CollisionShape3D", ^"DodgeGhost/CollisionShape3D"]:
+		(get_node(path) as Node3D).position.y = _base_height * value / 2.0
+
+
 func respawn() -> void:
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
@@ -106,8 +127,9 @@ func _update_velocity(delta: float) -> void:
 	if dash.is_dashing():
 		horizontal = dash.direction * dash.speed
 	else:
-		horizontal = horizontal.limit_length(move_speed)
-		horizontal = horizontal.move_toward(get_move_direction() * move_speed, acceleration * delta)
+		var speed := move_speed * speed_multiplier
+		horizontal = horizontal.limit_length(speed)
+		horizontal = horizontal.move_toward(get_move_direction() * speed, acceleration * delta)
 	if _knockback.length() > 0.1:
 		horizontal = _knockback
 		_knockback = _knockback.move_toward(Vector3.ZERO, 40.0 * delta)
@@ -145,10 +167,10 @@ func _on_hit_received(hit: Hit) -> void:
 	if dash.is_dashing():
 		_try_perfect_dodge(hit)
 		return
-	if _invulnerability > 0.0:
+	if _invulnerability > 0.0 or loadout.try_parry(hit):
 		return
 	_invulnerability = invulnerability_after_hit
-	apply_knockback(hit.direction * hit.knockback)
+	apply_knockback(hit.direction * hit.knockback * knockback_multiplier)
 	FloatingText.spawn(self, "Touché", Color(1.0, 0.35, 0.3))
 	hit_taken.emit(hit)
 

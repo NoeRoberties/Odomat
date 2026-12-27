@@ -15,6 +15,8 @@ const ACTIONS := {
 @export var robot: Robot
 
 var _modules: Dictionary[ModuleData.Slot, Module] = {}
+## Modules choisis par le joueur, mis de côté pendant qu'un ultime les remplace.
+var _set_aside: Dictionary[ModuleData.Slot, ModuleData] = {}
 var _held_times: Dictionary[ModuleData.Slot, float] = {}
 
 
@@ -29,6 +31,40 @@ func equip(data: ModuleData, slot: ModuleData.Slot) -> void:
 	if not data.fits(slot):
 		push_error("« %s » ne va pas sur cet emplacement." % data.display_name)
 		return
+	if _set_aside.has(slot):
+		_set_aside[slot] = data  # sera monté à la fin de l'ultime
+		return
+	_mount(data, slot)
+
+
+## Remplace temporairement un module, le temps d'un ultime.
+func override_module(data: ModuleData, slot: ModuleData.Slot) -> void:
+	if not _set_aside.has(slot):
+		_set_aside[slot] = get_module(slot).data if get_module(slot) != null else null
+	_mount(data, slot)
+
+
+## Remonte le module choisi par le joueur.
+func restore_module(slot: ModuleData.Slot) -> void:
+	if not _set_aside.has(slot):
+		return
+	var data := _set_aside[slot]
+	_set_aside.erase(slot)
+	if data != null:
+		_mount(data, slot)
+	else:
+		unequip(slot)
+
+
+## Laisse chaque module tenter de parer un coup reçu.
+func try_parry(hit: Hit) -> bool:
+	for module: Module in _modules.values():
+		if module._on_player_hit(hit):
+			return true
+	return false
+
+
+func _mount(data: ModuleData, slot: ModuleData.Slot) -> void:
 	unequip(slot)
 	var module := data.scene.instantiate() as Module
 	if module == null:

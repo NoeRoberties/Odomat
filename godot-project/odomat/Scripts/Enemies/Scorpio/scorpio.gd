@@ -306,6 +306,7 @@ func _shoot() -> void:
 	dart.dir = (target_position - shoot_pos).angle()
 	dart.rota = dart.dir
 	dart.target = _player
+	dart.attacker = self
 	get_tree().current_scene.add_child(dart)
 
 
