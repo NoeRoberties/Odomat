@@ -6,19 +6,26 @@ const PIP_GAP := 5.0
 const FULL_COLOR := Color(0.8, 0.5, 1.0)
 const CHARGING_COLOR := Color(0.8, 0.5, 1.0, 0.45)
 const EMPTY_COLOR := Color(0.0, 0.0, 0.0, 0.55)
+const FUEL_BAR_SIZE := Vector2(72.0, 6.0)
+const FUEL_COLOR := Color(0.3, 0.85, 1.0)
+const FUEL_BACKGROUND := Color(0.0, 0.0, 0.0, 0.7)
 
 ## Hauteur au-dessus des pieds du robot, en mètres.
 @export var height := 2.05
 
 var player: Player
+var _propulsion: PropulsionLegs
 
 @onready var _riposte: Label = $Riposte
+@onready var _fuel_label: Label = $FlightFuelLabel
 
 
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var anchor := player.global_position + Vector3.UP * height
 	visible = camera != null and not camera.is_position_behind(anchor)
+	_propulsion = player.loadout.get_module(ModuleData.Slot.LEGS) as PropulsionLegs
+	_fuel_label.visible = _propulsion != null
 	if not visible:
 		return
 	position = camera.unproject_position(anchor)
@@ -37,3 +44,9 @@ func _draw() -> void:
 		elif index == dash.charges:
 			var filled := Vector2(PIP_SIZE.x * dash.get_recharge_ratio(), PIP_SIZE.y)
 			draw_rect(Rect2(corner, filled), CHARGING_COLOR)
+	if _propulsion != null:
+		var origin := Vector2(-FUEL_BAR_SIZE.x / 2.0, 3.0)
+		draw_rect(Rect2(origin - Vector2.ONE, FUEL_BAR_SIZE + Vector2.ONE * 2.0), EMPTY_COLOR)
+		draw_rect(Rect2(origin, FUEL_BAR_SIZE), FUEL_BACKGROUND)
+		draw_rect(Rect2(origin, Vector2(FUEL_BAR_SIZE.x * _propulsion.get_fuel_ratio(), FUEL_BAR_SIZE.y)),
+				FUEL_COLOR)

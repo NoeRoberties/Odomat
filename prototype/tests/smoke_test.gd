@@ -16,6 +16,7 @@ func _ready() -> void:
 	await _frames(20)
 	await _test_player()
 	await _test_modules()
+	await _test_propulsion_module()
 	await _test_dummy()
 	await _test_attacking_dummy()
 	await _test_npc()
@@ -97,6 +98,67 @@ func _test_modules() -> void:
 	_check(ModuleCatalog.for_slot(arms[0]) == ModuleCatalog.for_slot(arms[1]), "les deux bras proposent les mêmes modules")
 	_check(not data.fits(ModuleData.Slot.LEGS) and not data.fits(ModuleData.Slot.CORE), "un bras ne va que sur un bras")
 	_test_arm_mirror()
+
+
+func _test_propulsion_module() -> void:
+	var data := load("res://modules/propulsion/propulsion_legs.tres") as ModuleData
+	_check(data != null and data.type == ModuleData.Type.LEGS
+		and data in ModuleCatalog.for_slot(ModuleData.Slot.LEGS),
+		"les jambes propulsives sont cataloguées comme jambes")
+	if data == null:
+		return
+
+	var dummy := _hub.get_node("Zones/Training/Dummy1") as Enemy
+	_player.loadout.equip(data, ModuleData.Slot.LEGS)
+	var propulsion := _player.loadout.get_module(ModuleData.Slot.LEGS) as PropulsionLegs
+	_player.respawn()
+	await _frames(5)
+	var ground_height := _player.global_position.y
+	_set_action(&"module_legs", true)
+	await _frames(60)
+	var hover_height := _player.global_position.y
+	_check(hover_height > ground_height + 1.0, "les jambes propulsives élèvent le joueur")
+	_check(propulsion.fuel_remaining < propulsion.flight_capacity, "la réserve baisse pendant le vol")
+	await _frames(12)
+	_check(absf(_player.global_position.y - hover_height) < 0.1, "maintenir l'action stabilise le joueur en l'air")
+
+	var start_x := _player.global_position.x
+	_set_action(&"move_right", true)
+	await _frames(12)
+	_set_action(&"move_right", false)
+	_check(_player.global_position.x > start_x + 0.2, "le joueur conserve son contrôle horizontal en vol")
+
+	_player.dash.reset()
+	_player.start_dash()
+	_check(_player.dash.is_dashing(), "le dash reste utilisable en l'air")
+	await _frames(15)
+	_set_action(&"module_legs", false)
+	await _frames(2)
+
+	dummy.reset()
+	var dummy_position := _player.global_position + Vector3(1.0, -_player.global_position.y, 0.0)
+	dummy.global_position = dummy_position
+	var health_before := dummy.health.current
+	_set_action(&"module_left_arm", true)
+	await _frames(30)
+	_set_action(&"module_left_arm", false)
+	_check(dummy.health.current < health_before, "l'action d'un bras déclenche le plongeon et ses dégâts à l'impact")
+	var fuel_at_landing := propulsion.fuel_remaining
+	await _frames(30)
+	_check(propulsion.fuel_remaining > fuel_at_landing, "la réserve se recharge au sol")
+	await _frames(100)
+	_player.respawn()
+	await _frames(5)
+	_set_action(&"module_legs", true)
+	await _frames(200)
+	_set_action(&"module_legs", false)
+	_check(propulsion.fuel_remaining <= 0.0 and _player.velocity.y < 0.0,
+		"la propulsion coupe et le joueur retombe quand la réserve est vide")
+
+	dummy.reset()
+	_player.loadout.equip(ModuleCatalog.default_for(ModuleData.Slot.LEGS), ModuleData.Slot.LEGS)
+	_player.respawn()
+	await _frames(5)
 
 
 func _test_arm_mirror() -> void:
@@ -235,11 +297,15 @@ func _until_strike(hitbox: Hitbox) -> void:
 
 func _press(action: StringName) -> void:
 	for pressed: bool in [true, false]:
-		var event := InputEventAction.new()
-		event.action = action
-		event.pressed = pressed
-		Input.parse_input_event(event)
+		_set_action(action, pressed)
 		await _frames(3)
+
+
+func _set_action(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
 
 
 func _frames(count: int) -> void:

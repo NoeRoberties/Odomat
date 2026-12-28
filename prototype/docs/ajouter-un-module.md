@@ -20,6 +20,7 @@ Hériter de la bonne base et surcharger seulement les fonctions utiles :
 | `_on_pressed()` | Bouton enfoncé |
 | `_on_held(held_time, delta)` | Chaque frame physique tant que le bouton est maintenu |
 | `_on_released(held_time)` | Bouton relâché, ou module retiré pendant l'appui |
+| `_try_intercept_module_press(slot)` | Intercepter l'action d'un autre emplacement avant son module |
 | `_animate_walk(gait)` | Chaque frame physique, pour une animation de marche sur mesure |
 
 Ne pas lire `Input` dans un module : `Loadout` transmet déjà le bon bouton. Avec `ArmModule` ou `LegsModule`, commencer `_ready()` par `super()`. `player`, `data` et `slot` (emplacement où le module est monté) sont remplis avant `_on_equipped()`, mais **pas encore dans `_init()`**.
@@ -84,6 +85,12 @@ Clic droit dans le dossier → *Nouvelle ressource* → `ModuleData` :
 | `player.dash.try_dash_attack()` | Dépense la seconde charge ; `true` si l'attaque dashée est permise |
 | `player.consume_riposte()` | Dépense la riposte ; `true` si elle était prête |
 | `player.apply_knockback(vecteur)` | Pousse le joueur (recul d'une arme, propulsion) |
+| `player.start_module_propulsion(vitesse, durée)` | Propulse vers le haut puis maintient le joueur en vol |
+| `player.release_module_propulsion()` | Rend la gravité au joueur |
+| `player.start_module_dive(vitesse)` | Force une descente jusqu'au sol |
+| `player.stop_module_vertical_control()` | Annule le contrôle vertical d'un module retiré ou au respawn |
+
+Les jambes propulsives disposent d'une réserve de vol : elle diminue continuellement en l'air, même après avoir relâché le bouton, et se recharge uniquement au sol. La jauge s'affiche au-dessus du joueur près des charges de dash. La capacité et le temps de recharge se règlent dans l'inspecteur du module.
 
 ## Vérifier
 

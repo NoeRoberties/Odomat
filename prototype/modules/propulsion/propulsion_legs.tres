@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ModuleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://modules/_base/module_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modules/propulsion/propulsion_legs.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Jambes propulsives"
+description = "Propulse le robot vers le haut. Maintiens l'action pour rester en l'air ; relâche pour retomber. En l'air, l'action d'un bras déclenche un plongeon qui frappe les ennemis à l'impact."
+type = 1
+scene = ExtResource("2")
+is_default = false

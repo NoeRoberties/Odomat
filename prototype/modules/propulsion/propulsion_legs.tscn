@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modules/propulsion/propulsion_legs.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/robot_legs.glb" id="2"]
+[ext_resource type="Script" path="res://combat/hitbox.gd" id="3"]
+
+[sub_resource type="SphereShape3D" id="impact"]
+radius = 1.35
+
+[node name="PropulsionLegs" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="ImpactHitbox" type="Area3D" parent="."]
+position = Vector3(0, 0.3, 0)
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ImpactHitbox"]
+shape = SubResource("impact")

@@ -27,6 +27,13 @@ var _invulnerability := 0.0
 var _dodged_this_dash := false
 var _spawn_transform: Transform3D
 
+enum VerticalMode { NORMAL, PROPULSION, DIVE }
+
+var _vertical_mode := VerticalMode.NORMAL
+var _vertical_lift_speed := 0.0
+var _vertical_lift_time := 0.0
+var _vertical_dive_speed := 0.0
+
 @onready var dash: Dash = $Dash
 @onready var loadout: Loadout = $Loadout
 @onready var _robot: Robot = $Robot
@@ -98,7 +105,33 @@ func respawn() -> void:
 	velocity = Vector3.ZERO
 	_knockback = Vector3.ZERO
 	riposte_time_left = 0.0
+	stop_module_vertical_control()
 	dash.reset()
+
+
+func start_module_propulsion(lift_speed: float, lift_duration: float) -> void:
+	_vertical_mode = VerticalMode.PROPULSION
+	_vertical_lift_speed = lift_speed
+	_vertical_lift_time = lift_duration
+
+
+func release_module_propulsion() -> void:
+	if _vertical_mode != VerticalMode.PROPULSION:
+		return
+	_vertical_mode = VerticalMode.NORMAL
+	_vertical_lift_time = 0.0
+
+
+func start_module_dive(dive_speed: float) -> void:
+	_vertical_mode = VerticalMode.DIVE
+	_vertical_lift_time = 0.0
+	_vertical_dive_speed = dive_speed
+
+
+func stop_module_vertical_control() -> void:
+	_vertical_mode = VerticalMode.NORMAL
+	_vertical_lift_time = 0.0
+	velocity.y = 0.0
 
 
 func _update_velocity(delta: float) -> void:
@@ -113,7 +146,17 @@ func _update_velocity(delta: float) -> void:
 		_knockback = _knockback.move_toward(Vector3.ZERO, 40.0 * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
-	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
+	match _vertical_mode:
+		VerticalMode.PROPULSION:
+			if _vertical_lift_time > 0.0:
+				velocity.y = _vertical_lift_speed
+				_vertical_lift_time = maxf(_vertical_lift_time - delta, 0.0)
+			else:
+				velocity.y = 0.0
+		VerticalMode.DIVE:
+			velocity.y = -_vertical_dive_speed
+		_:
+			velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 
 
 ## Le robot se tourne vers sa direction de déplacement, ou de dash.

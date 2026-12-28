@@ -34,6 +34,11 @@ func _on_released(_held_time: float) -> void:
 	pass
 
 
+## Laisse un module gérer l'action d'un autre emplacement avant son déclenchement.
+func _try_intercept_module_press(_pressed_slot: ModuleData.Slot) -> bool:
+	return false
+
+
 ## Appelé à chaque frame physique pour l'animation de marche. Purement visuel.
 func _animate_walk(_gait: Gait) -> void:
 	pass

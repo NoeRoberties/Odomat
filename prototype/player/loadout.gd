@@ -61,9 +61,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if DevTools.free_camera:
 		return
 	for slot: ModuleData.Slot in ACTIONS:
-		if event.is_action_pressed(ACTIONS[slot]) and get_module(slot) != null:
-			_held_times[slot] = 0.0
-			get_module(slot)._on_pressed()
+		if not event.is_action_pressed(ACTIONS[slot]):
+			continue
+		var module := get_module(slot)
+		if module == null:
+			continue
+		if slot in [ModuleData.Slot.RIGHT_ARM, ModuleData.Slot.LEFT_ARM]:
+			var legs_module := get_module(ModuleData.Slot.LEGS)
+			if legs_module != null and legs_module._try_intercept_module_press(slot):
+				continue
+		_held_times[slot] = 0.0
+		module._on_pressed()
 
 
 func _physics_process(delta: float) -> void:
