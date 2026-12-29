@@ -9,6 +9,7 @@
 | Mannequins | Blender, `assets/blender/dummies.blend` |
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
 | Albert (PNJ) | Blender, `assets/blender/albert.blend`, d'après la turnaround sheet de l'équipe, en version adulte |
+| Euclyde (PNJ) | Blender, `assets/blender/euclyde.blend`, d'après la turnaround sheet de l'équipe |
 | Décor, borne et PNJ d'exemple | Primitives Godot |
 
 ## De Blender à Godot
@@ -74,3 +75,12 @@ Pour qu'un nouveau modèle s'anime, garder ces noms d'objets dans le `.glb`, ave
 - **Visage :** os `Eye`, `Lid`, `Brow` (`.L/.R`) et `Mouth`. Pour fermer un œil, aplatir `Eye` en Z et descendre `Lid`. La bouche du rire (`MouthOpen`), le sourire dents serrées (`MouthGrin`) et les étoiles (`Star1` à `Star5`) sont cachés dans la tête au repos : leur os les avance pendant que `Mouth` recule. Garder leurs petits décalages, et ceux de `Eye`, dans `idle-loop` : ils remettent tout en place si une animation est interrompue. Les étoiles brillent grâce à l'émission du matériau `AlbertStar`.
 - **Textures :** couleurs, ombres et grain du tissu sont cuits dans deux images incluses dans le `.blend`. Un changement de forme important demande de les recuire.
 - **Export :** sélectionner `AlbertRig` et `AlbertBody`, images en JPEG, animations limitées à la plage de lecture (0 à 240).
+## Euclyde
+
+`euclyde.glb` contient deux maillages, `EuclydeRobe` (tissu) et `EuclydeGear` (visage, moustache, sac, bras mécaniques), portés par le squelette `EuclydeRig`.
+
+- **Animation `idle` :** 8 s en boucle : respiration, regard, clignements, moustache et pinces. L'action s'appelle `idle-loop` dans Blender : ce suffixe fait boucler l'animation à l'import, puis Godot le retire. La lancer avec `AnimationPlayer.play("idle")`.
+- **Animation `happy` :** 2,6 s, jouée une fois : yeux rieurs, petit saut, pinces qui claquent. Elle part de la première image d'`idle` et y revient. Pour enchaîner : `play("happy")` puis `queue("idle")`.
+- **Yeux rieurs :** les os `EyeHappy.L/R` gardent des arcs cachés dans la tête et les avancent pendant `happy`. Garder les clés de `Root` et `EyeHappy` dans `idle-loop`, même si elles semblent inutiles : elles remettent la pose à zéro si `happy` est interrompue.
+- **Textures :** couleurs, ombres des plis et usure sont cuites dans trois images incluses dans le `.blend`. Un changement de forme important demande de les recuire.
+- **Export :** sélectionner `EuclydeRig` et ses deux maillages, images en JPEG, animations limitées à la plage de lecture (0 à 240).
