@@ -40,7 +40,7 @@ Le robot est fait de `robot_body.glb` et d'un `.glb` par module par défaut. `ro
 | `MountLegs` | 0 / 0,579 / 0 | Bassin |
 | `MountCore` | 0 / 0,905 / -0,23 | Torse |
 
-Pour modéliser un nouveau module, partir de `assets/blender/robot.blend` : remplacer la pièce, garder la même origine, puis exporter avec l'objet ramené en (0, 0, 0). Un bras se modélise une seule fois, **côté droit** : le jeu le met en miroir à gauche. Ne pas renommer les repères. Si un point d'attache change dans le `.blend`, reporter sa position dans `robot.tscn` : (x, y, z) dans Blender devient (x, z, -y) dans Godot.
+Pour modéliser un nouveau module, partir de `assets/blender/robot.blend` : remplacer la pièce, garder la même origine, puis exporter avec l'objet ramené en (0, 0, 0). Un bras se modélise une seule fois, **côté droit** : le jeu le met en miroir à gauche. Activer *Backface Culling* sur ses matériaux dans Blender : en double face, le bras en miroir est mal éclairé dans Godot. Ne pas renommer les repères. Si un point d'attache change dans le `.blend`, reporter sa position dans `robot.tscn` : (x, y, z) dans Blender devient (x, z, -y) dans Godot.
 
 ### Lueur
 
