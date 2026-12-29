@@ -70,7 +70,9 @@ Pour qu'un nouveau modèle s'anime, garder ces noms d'objets dans le `.glb`, ave
 
 `chest.glb` mesure environ 1,2 m de large, 0,83 m de haut et 0,7 m de profondeur. Ouvert, il occupe environ 2 m de large : laisser de la place de chaque côté. La serrure regarde `+Z`, face à la caméra. Il n'est pas encore branché au jeu : le `.glb` ne contient ni collision ni logique.
 
-Les panneaux sont orange, et non bleu-gris comme sur la turnaround sheet : le bleu se confondait avec le sol, et l'orange fait ressortir la lumière cyan. Les couleurs sont peintes sur l'image `chest_color`, incluse dans le `.blend`.
+Les panneaux sont orange, et non bleu-gris comme sur la turnaround sheet : le bleu se confondait avec le sol, et l'orange fait ressortir la lumière cyan.
+
+Le style est volontairement simple, pour s'accorder au robot : formes arrondies, sans usure ni rivets, et **aucune texture**. Chaque couleur est un matériau uni : `ChestOrange`, `ChestRed`, `ChestNavy`, `ChestGold`, `ChestGrey` et `ChestDark`.
 
 Une seule animation, `open` (3,9 s, jouée une fois) :
 
