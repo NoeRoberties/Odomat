@@ -8,6 +8,7 @@
 | --- | --- |
 | Mannequins | Blender, `assets/blender/dummies.blend` |
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
+| Albert (PNJ) | Blender, `assets/blender/albert.blend`, d'après la turnaround sheet de l'équipe, en version adulte |
 | Euclyde (PNJ) | Blender, `assets/blender/euclyde.blend`, d'après la turnaround sheet de l'équipe |
 | Décor, borne et PNJ d'exemple | Primitives Godot |
 
@@ -63,6 +64,17 @@ Pour qu'un nouveau modèle s'anime, garder ces noms d'objets dans le `.glb`, ave
 - **jambes :** `RightThigh` > `RightShin` > `RightFoot`, avec `RightKneeCap` (facultatif) sous `RightThigh`, et pareil avec `Left` ;
 - **bras :** un objet dont le nom finit par `Forearm`, facultatif. Sans lui, le bras se balance d'un bloc.
 
+## Albert
+
+`albert.glb` contient un seul maillage, `AlbertBody`, porté par le squelette `AlbertRig`. Il mesure environ 1,90 m sans la queue de cheval, contre 1,70 m pour le robot.
+
+- **Animation `idle` :** 8 s en boucle : main sur la hanche, respiration, regard, sourire avec hochement de tête. L'action s'appelle `idle-loop` dans Blender : ce suffixe fait boucler l'animation à l'import, puis Godot le retire. La lancer avec `AnimationPlayer.play("idle")`.
+- **Animation `laugh` :** 3,3 s, jouée une fois : tête en arrière, éclats de rire, main sur le ventre. Elle part de la première image d'`idle` et y revient. Pour enchaîner : `play("laugh")` puis `queue("idle")`.
+- **Animation `wink` :** 2,8 s, jouée une fois : clin d'œil de l'œil gauche, étoiles qui jaillissent, grand sourire dents serrées. Mêmes règles d'enchaînement que `laugh`.
+- **Pose de repos :** bras le long du corps. La pose assurée vient de l'animation, pas du maillage : une nouvelle animation doit la reprendre.
+- **Visage :** os `Eye`, `Lid`, `Brow` (`.L/.R`) et `Mouth`. Pour fermer un œil, aplatir `Eye` en Z et descendre `Lid`. La bouche du rire (`MouthOpen`), le sourire dents serrées (`MouthGrin`) et les étoiles (`Star1` à `Star5`) sont cachés dans la tête au repos : leur os les avance pendant que `Mouth` recule. Garder leurs petits décalages, et ceux de `Eye`, dans `idle-loop` : ils remettent tout en place si une animation est interrompue. Les étoiles brillent grâce à l'émission du matériau `AlbertStar`.
+- **Textures :** couleurs, ombres et grain du tissu sont cuits dans deux images incluses dans le `.blend`. Un changement de forme important demande de les recuire.
+- **Export :** sélectionner `AlbertRig` et `AlbertBody`, images en JPEG, animations limitées à la plage de lecture (0 à 240).
 ## Euclyde
 
 `euclyde.glb` contient deux maillages, `EuclydeRobe` (tissu) et `EuclydeGear` (visage, moustache, sac, bras mécaniques), portés par le squelette `EuclydeRig`.
