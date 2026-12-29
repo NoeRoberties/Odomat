@@ -3,3 +3,5 @@
 *.blend1
 # Texture extraite de robot_body.glb par Godot à l'import
 /assets/models/robot_body_robot_visor.png
+# Textures extraites de chest.glb par Godot à l'import
+/assets/models/chest_chest_*.jpg
