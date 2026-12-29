@@ -8,6 +8,8 @@
 | --- | --- |
 | Mannequins | Blender, `assets/blender/dummies.blend` |
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
+| Coffre | Blender, `assets/blender/chest.blend`, d'après la turnaround sheet et le sprite de l'équipe |
+| Décor, borne et PNJ | Primitives Godot |
 | Albert (PNJ) | Blender, `assets/blender/albert.blend`, d'après la turnaround sheet de l'équipe, en version adulte |
 | Euclyde (PNJ) | Blender, `assets/blender/euclyde.blend`, d'après la turnaround sheet de l'équipe |
 | Décor, borne et PNJ d'exemple | Primitives Godot |
@@ -64,6 +66,38 @@ Pour qu'un nouveau modèle s'anime, garder ces noms d'objets dans le `.glb`, ave
 - **jambes :** `RightThigh` > `RightShin` > `RightFoot`, avec `RightKneeCap` (facultatif) sous `RightThigh`, et pareil avec `Left` ;
 - **bras :** un objet dont le nom finit par `Forearm`, facultatif. Sans lui, le bras se balance d'un bloc.
 
+## Le coffre
+
+`chest.glb` mesure environ 1,2 m de large, 0,83 m de haut et 0,7 m de profondeur. Ouvert, il occupe environ 2 m de large : laisser de la place de chaque côté. La serrure regarde `+Z`, face à la caméra. Il n'est pas encore branché au jeu : le `.glb` ne contient ni collision ni logique.
+
+Les panneaux sont orange, et non bleu-gris comme sur la turnaround sheet : le bleu se confondait avec le sol, et l'orange fait ressortir la lumière cyan. Les couleurs sont peintes sur l'image `chest_color`, incluse dans le `.blend`.
+
+Une seule animation, `open` (3,9 s, jouée une fois) :
+
+| Temps | Action |
+| --- | --- |
+| 0 à 0,95 s | Le coffre se tasse, saute et retombe |
+| 0,95 à 1,75 s | Il vibre fort, de la lumière fuit par la fente |
+| 1,8 s | Bref arrêt, exactement dans la pose fermée |
+| 1,9 à 2,25 s | Les deux moitiés du couvercle glissent à l'horizontale vers l'extérieur, la lumière jaillit |
+| 2,2 à 2,65 s | Elles basculent et finissent à la verticale, contre les côtés du coffre ; les moyeux sortent pour les tenir |
+| 2,65 à 3,1 s | Petits rebonds, les éclats de lumière montent |
+| 3,1 à 3,9 s | La lumière se calme. Le coffre reste ouvert, avec une lueur douce |
+
+```gdscript
+animation_player.play("open")                          # ouvrir
+animation_player.play_section_backwards("open", 1.8)   # refermer, sans rejouer le saut ni la vibration
+```
+
+Pour afficher un coffre déjà ouvert : `play("open")`, puis `advance(animation_player.current_animation_length)`.
+
+Dans le `.blend`, le squelette `ChestRig` porte des pièces rigides : `LidL` et `LidR` (couvercle), `WheelL/R` (moyeux), `GlowRim` et `GlowL/R` (bandes lumineuses, cachées dans la matière quand le coffre est fermé), `Pool`, `Beam`, `RaysA/B` et `Spark01` à `Spark16` (lumière qui jaillit) et `Tongue`, une languette noire qui bouche la fente centrale tant que le coffre est fermé.
+
+L'objet `ChestCables` contient les câbles. Chacun a un bout fixé au coffre et l'autre au couvercle, et 11 os (`CableRedL01` à `CableBlueR11`) qui le déforment. Leur mouvement est une simulation de corde déjà calculée, image par image : si le mouvement du couvercle change, il faut refaire celui des câbles.
+
+L'objet `ChestLight` contient toute la lumière qui jaillit. Au repos, il est réduit et caché dans la cuve ; ce sont les os qui l'agrandissent.
+
+Les matériaux `ChestGlow`, `ChestLight` et `ChestBeam` (transparent) sont émissifs : leur halo dépend du *Glow* de la scène, comme pour le robot.
 ## Albert
 
 `albert.glb` contient un seul maillage, `AlbertBody`, porté par le squelette `AlbertRig`. Il mesure environ 1,90 m sans la queue de cheval, contre 1,70 m pour le robot.
