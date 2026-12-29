@@ -5,3 +5,7 @@
 /assets/models/robot_body_robot_visor.png
 # Textures extraites de chest.glb par Godot à l'import
 /assets/models/chest_chest_*.jpg
+# Textures extraites de albert.glb par Godot à l'import
+/assets/models/albert_albert_*.jpg
+# Textures extraites de euclyde.glb par Godot à l'import
+/assets/models/euclyde_euclyde_*.jpg

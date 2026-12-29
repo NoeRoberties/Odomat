@@ -10,6 +10,9 @@
 | Robot et modules par défaut | Blender, `assets/blender/robot.blend`, d'après la turnaround sheet de l'équipe |
 | Coffre | Blender, `assets/blender/chest.blend`, d'après la turnaround sheet et le sprite de l'équipe |
 | Décor, borne et PNJ | Primitives Godot |
+| Albert (PNJ) | Blender, `assets/blender/albert.blend`, d'après la turnaround sheet de l'équipe, en version adulte |
+| Euclyde (PNJ) | Blender, `assets/blender/euclyde.blend`, d'après la turnaround sheet de l'équipe |
+| Décor, borne et PNJ d'exemple | Primitives Godot |
 
 ## De Blender à Godot
 
@@ -24,7 +27,7 @@ Les fichiers `.import` ne sont **pas versionnés** (`.gitignore` à la racine du
 ## Conventions
 
 - 1 unité = 1 mètre, origine au sol, entre les pieds.
-- Le robot regarde `-Z` dans Godot, soit `+Y` dans Blender. Les mannequins regardent `+Z`, face à la caméra.
+- Le robot regarde `-Z` dans Godot, soit `+Y` dans Blender. Les mannequins et les PNJ regardent `+Z`, face à la caméra.
 
 ## Le robot et ses modules
 
@@ -95,3 +98,23 @@ L'objet `ChestCables` contient les câbles. Chacun a un bout fixé au coffre et 
 L'objet `ChestLight` contient toute la lumière qui jaillit. Au repos, il est réduit et caché dans la cuve ; ce sont les os qui l'agrandissent.
 
 Les matériaux `ChestGlow`, `ChestLight` et `ChestBeam` (transparent) sont émissifs : leur halo dépend du *Glow* de la scène, comme pour le robot.
+## Albert
+
+`albert.glb` contient un seul maillage, `AlbertBody`, porté par le squelette `AlbertRig`. Il mesure environ 1,90 m sans la queue de cheval, contre 1,70 m pour le robot.
+
+- **Animation `idle` :** 8 s en boucle : main sur la hanche, respiration, regard, sourire avec hochement de tête. L'action s'appelle `idle-loop` dans Blender : ce suffixe fait boucler l'animation à l'import, puis Godot le retire. La lancer avec `AnimationPlayer.play("idle")`.
+- **Animation `laugh` :** 3,3 s, jouée une fois : tête en arrière, éclats de rire, main sur le ventre. Elle part de la première image d'`idle` et y revient. Pour enchaîner : `play("laugh")` puis `queue("idle")`.
+- **Animation `wink` :** 2,8 s, jouée une fois : clin d'œil de l'œil gauche, étoiles qui jaillissent, grand sourire dents serrées. Mêmes règles d'enchaînement que `laugh`.
+- **Pose de repos :** bras le long du corps. La pose assurée vient de l'animation, pas du maillage : une nouvelle animation doit la reprendre.
+- **Visage :** os `Eye`, `Lid`, `Brow` (`.L/.R`) et `Mouth`. Pour fermer un œil, aplatir `Eye` en Z et descendre `Lid`. La bouche du rire (`MouthOpen`), le sourire dents serrées (`MouthGrin`) et les étoiles (`Star1` à `Star5`) sont cachés dans la tête au repos : leur os les avance pendant que `Mouth` recule. Garder leurs petits décalages, et ceux de `Eye`, dans `idle-loop` : ils remettent tout en place si une animation est interrompue. Les étoiles brillent grâce à l'émission du matériau `AlbertStar`.
+- **Textures :** couleurs, ombres et grain du tissu sont cuits dans deux images incluses dans le `.blend`. Un changement de forme important demande de les recuire.
+- **Export :** sélectionner `AlbertRig` et `AlbertBody`, images en JPEG, animations limitées à la plage de lecture (0 à 240).
+## Euclyde
+
+`euclyde.glb` contient deux maillages, `EuclydeRobe` (tissu) et `EuclydeGear` (visage, moustache, sac, bras mécaniques), portés par le squelette `EuclydeRig`.
+
+- **Animation `idle` :** 8 s en boucle : respiration, regard, clignements, moustache et pinces. L'action s'appelle `idle-loop` dans Blender : ce suffixe fait boucler l'animation à l'import, puis Godot le retire. La lancer avec `AnimationPlayer.play("idle")`.
+- **Animation `happy` :** 2,6 s, jouée une fois : yeux rieurs, petit saut, pinces qui claquent. Elle part de la première image d'`idle` et y revient. Pour enchaîner : `play("happy")` puis `queue("idle")`.
+- **Yeux rieurs :** les os `EyeHappy.L/R` gardent des arcs cachés dans la tête et les avancent pendant `happy`. Garder les clés de `Root` et `EyeHappy` dans `idle-loop`, même si elles semblent inutiles : elles remettent la pose à zéro si `happy` est interrompue.
+- **Textures :** couleurs, ombres des plis et usure sont cuites dans trois images incluses dans le `.blend`. Un changement de forme important demande de les recuire.
+- **Export :** sélectionner `EuclydeRig` et ses deux maillages, images en JPEG, animations limitées à la plage de lecture (0 à 240).
